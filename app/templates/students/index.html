@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="mb-0">Welcome, {{ current_user.first_name }}</h2>
+    <p class="text-muted mb-0">Roll Number: {{ profile.roll_number }}</p>
+  </div>
+  <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+    {{ profile.course }} - Year {{ profile.year }}
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card {% if stats.has_allocation %}border-success{% else %}border-warning{% endif %} h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-{% if stats.has_allocation %}check-circle text-success{% else %}exclamation-circle text-warning{% endif %} fs-1 mb-2"></i>
+        <h5>Room Status</h5>
+        <p class="mb-0">
+          {% if stats.has_allocation %}
+          <span class="text-success fw-semibold">Allocated</span>
+          {% else %}
+          <span class="text-warning fw-semibold">Not Allocated</span>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-clipboard-check fs-1 mb-2 text-primary"></i>
+        <h5>Profile Status</h5>
+        <p class="mb-0">
+          {% if stats.profile_complete %}
+          <span class="text-success fw-semibold">Complete</span>
+          {% else %}
+          <span class="text-danger fw-semibold">Incomplete</span>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-arrow-left-right fs-1 mb-2 text-info"></i>
+        <h5>Transfer Requests</h5>
+        <p class="mb-0">
+          <span class="fw-semibold fs-4">{{ stats.pending_transfers }}</span>
+          <span class="text-muted small d-block">Pending</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if current_allocation %}
+<div class="card mb-4">
+  <div class="card-header bg-success-subtle">
+    <h5 class="mb-0"><i class="bi bi-door-open me-2"></i>Current Room Allocation</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <table class="table table-sm mb-0">
+          <tr>
+            <td class="text-muted">Hostel:</td>
+            <td class="fw-semibold">{{ current_allocation.hostel.name }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Building:</td>
+            <td class="fw-semibold">{{ current_allocation.building.name }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Floor:</td>
+            <td class="fw-semibold">{{ current_allocation.floor.name or 'Floor ' + current_allocation.floor.floor_number|string }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Room:</td>
+            <td class="fw-semibold">{{ current_allocation.room.room_number }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Bed:</td>
+            <td class="fw-semibold">Bed {{ current_allocation.bed.bed_number }}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-md-6">
+        <table class="table table-sm mb-0">
+          <tr>
+            <td class="text-muted">Room Type:</td>
+            <td><span class="badge bg-info-subtle text-info">{{ current_allocation.room.room_type.title() }}</span></td>
+          </tr>
+          <tr>
+            <td class="text-muted">Monthly Rent:</td>
+            <td class="fw-semibold">₹{{ current_allocation.room.monthly_rent_rupees|int }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Start Date:</td>
+            <td>{{ current_allocation.start_date.strftime('%d %b %Y') }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status:</td>
+            <td><span class="badge bg-success">Active</span></td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <a href="{{ url_for('students.transfer_create') }}" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                <i class="bi bi-arrow-left-right me-1"></i> Request Transfer
+              </a>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card mb-4 border-warning">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-house-x fs-1 text-warning mb-3"></i>
+    <h4>No Room Allocated</h4>
+    <p class="text-muted">You don't have a room allocated yet. Search and book an available room.</p>
+    <a href="{{ url_for('students.room_search') }}" class="btn btn-primary">
+      <i class="bi bi-search me-1"></i> Search Available Rooms
+    </a>
+  </div>
+</div>
+{% endif %}
+
+{% if pending_transfers %}
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Pending Transfer Requests</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Request Date</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for transfer in pending_transfers %}
+          <tr>
+            <td>{{ transfer.created_at.strftime('%d %b %Y') }}</td>
+            <td>{{ transfer.current_bed.room.room_number }} - Bed {{ transfer.current_bed.bed_number }}</td>
+            <td>{{ transfer.requested_bed.room.room_number }} - Bed {{ transfer.requested_bed.bed_number }}</td>
+            <td><span class="badge bg-warning">{{ transfer.status.title() }}</span></td>
+            <td>
+              <a href="{{ url_for('students.transfer_list') }}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mt-3">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-person-circle fs-1 text-primary mb-2"></i>
+        <h6>My Profile</h6>
+        <a href="{{ url_for('students.profile_view') }}" class="btn btn-sm btn-outline-primary">View Profile</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-search fs-1 text-success mb-2"></i>
+        <h6>Browse Rooms</h6>
+        <a href="{{ url_for('students.room_search') }}" class="btn btn-sm btn-outline-success">Search Rooms</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-arrow-repeat fs-1 text-info mb-2"></i>
+        <h6>Transfer History</h6>
+        <a href="{{ url_for('students.transfer_list') }}" class="btn btn-sm btn-outline-info">View Requests</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

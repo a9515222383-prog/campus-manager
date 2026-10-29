@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Search Rooms{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Search Available Rooms</h2>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Search Filters</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">{{ form.hostel_id.label }}</label>
+          {{ form.hostel_id(class="form-select") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.room_type.label }}</label>
+          {{ form.room_type(class="form-select") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.min_rent.label }}</label>
+          {{ form.min_rent(class="form-control", type="number") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.max_rent.label }}</label>
+          {{ form.max_rent(class="form-control", type="number") }}
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-search me-1"></i> Search
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if available_rooms %}
+<div class="row g-3">
+  {% for item in available_rooms %}
+  {% set room = item.room %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="mb-0">Room {{ room.room_number }}</h6>
+          <small class="text-muted">{{ room.floor.building.hostel.name }} - {{ room.floor.building.name }}</small>
+        </div>
+        <span class="badge bg-info-subtle text-info">{{ room.room_type.title() }}</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="text-muted small">Floor</div>
+            <div class="fw-semibold">{{ room.floor.name or 'Floor ' + room.floor.floor_number|string }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Monthly Rent</div>
+            <div class="fw-semibold text-success">₹{{ room.monthly_rent_rupees|int }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Capacity</div>
+            <div class="fw-semibold">{{ room.capacity }} beds</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Available</div>
+            <div class="fw-semibold text-success">{{ item.available_beds }} beds</div>
+          </div>
+        </div>
+        {% if room.amenities %}
+        <div class="mb-3">
+          <div class="text-muted small mb-1">Amenities</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for amenity in room.amenities.split(',') %}
+            <span class="badge bg-secondary-subtle text-secondary">{{ amenity.strip() }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <a href="{{ url_for('students.room_detail', room_id=room.id) }}" class="btn btn-sm btn-primary w-100">
+          <i class="bi bi-eye me-1"></i> View Details & Book
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif request.method == 'POST' %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-0">No rooms found matching your criteria. Try adjusting the filters.</p>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-search fs-1 mb-3"></i>
+    <p class="mb-0">Use the filters above to search for available rooms.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

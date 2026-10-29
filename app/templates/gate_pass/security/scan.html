@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Scan QR Code{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+  <h2 class="mb-2">Gate Security Scanner</h2>
+  <p class="text-muted">Scan student QR codes for exit and entry</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-body text-center py-5">
+        <div id="scanner-container">
+          <div class="mb-4">
+            <i class="bi bi-qr-code-scan fs-1 text-primary"></i>
+          </div>
+          <div class="input-group input-group-lg mb-3">
+            <input type="text" id="qr-input" class="form-control text-center" placeholder="Scan or enter QR code" autofocus>
+            <button class="btn btn-success" onclick="scanExit()">
+              <i class="bi bi-box-arrow-right me-1"></i> Exit
+            </button>
+            <button class="btn btn-primary" onclick="scanEntry()">
+              <i class="bi bi-box-arrow-in-left me-1"></i> Entry
+            </button>
+          </div>
+          <p class="text-muted small">Scan the QR code or manually enter the code</p>
+        </div>
+
+        <div id="result-container" class="d-none">
+          <div id="result-icon" class="mb-3"></div>
+          <div id="result-message" class="mb-3"></div>
+          <div id="result-details" class="card bg-light"></div>
+          <button class="btn btn-secondary mt-3" onclick="resetScanner()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Scan Another
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="bi bi-box-arrow-right fs-1 text-success mb-2"></i>
+            <h6>Exit Scan</h6>
+            <p class="text-muted small mb-0">Student leaving hostel</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="bi bi-box-arrow-in-left fs-1 text-primary mb-2"></i>
+            <h6>Entry Scan</h6>
+            <p class="text-muted small mb-0">Student returning to hostel</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const qrInput = document.getElementById('qr-input');
+const scannerContainer = document.getElementById('scanner-container');
+const resultContainer = document.getElementById('result-container');
+
+function scanExit() {
+  const qrCode = qrInput.value.trim();
+  if (!qrCode) {
+    alert('Please enter or scan a QR code');
+    return;
+  }
+
+  fetch('{{ url_for("gate_pass.scan_exit") }}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      'csrf_token': '{{ csrf_token() }}',
+      'qr_code': qrCode
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    showResult(data, 'exit');
+  })
+  .catch(error => {
+    showResult({success: false, message: 'Network error'}, 'exit');
+  });
+}
+
+function scanEntry() {
+  const qrCode = qrInput.value.trim();
+  if (!qrCode) {
+    alert('Please enter or scan a QR code');
+    return;
+  }
+
+  fetch('{{ url_for("gate_pass.scan_entry") }}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      'csrf_token': '{{ csrf_token() }}',
+      'qr_code': qrCode
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    showResult(data, 'entry');
+  })
+  .catch(error => {
+    showResult({success: false, message: 'Network error'}, 'entry');
+  });
+}
+
+function showResult(data, type) {
+  scannerContainer.classList.add('d-none');
+  resultContainer.classList.remove('d-none');
+
+  const icon = document.getElementById('result-icon');
+  const message = document.getElementById('result-message');
+  const details = document.getElementById('result-details');
+
+  if (data.success) {
+    icon.innerHTML = '<i class="bi bi-check-circle-fill fs-1 text-success"></i>';
+    message.innerHTML = `<h4 class="text-success">${data.message}</h4>`;
+    
+    let detailsHTML = '<div class="card-body text-start">';
+    detailsHTML += `<div class="mb-2"><strong>Student:</strong> ${data.student}</div>`;
+    if (type === 'exit') {
+      detailsHTML += `<div class="mb-2"><strong>Destination:</strong> ${data.destination}</div>`;
+      detailsHTML += `<div><strong>Expected Return:</strong> ${data.expected_return}</div>`;
+    } else {
+      detailsHTML += `<div class="mb-2"><strong>Exit Time:</strong> ${data.exit_time}</div>`;
+      detailsHTML += `<div><strong>Entry Time:</strong> ${data.entry_time}</div>`;
+      if (data.was_overdue) {
+        detailsHTML += '<div class="alert alert-warning mt-2 mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Student returned after expected time</div>';
+      }
+    }
+    detailsHTML += '</div>';
+    details.innerHTML = detailsHTML;
+  } else {
+    icon.innerHTML = '<i class="bi bi-x-circle-fill fs-1 text-danger"></i>';
+    message.innerHTML = `<h4 class="text-danger">Error</h4><p>${data.message}</p>`;
+    details.innerHTML = '';
+  }
+}
+
+function resetScanner() {
+  scannerContainer.classList.remove('d-none');
+  resultContainer.classList.add('d-none');
+  qrInput.value = '';
+  qrInput.focus();
+}
+
+// Auto-focus input
+qrInput.focus();
+
+// Handle Enter key
+qrInput.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    scanExit();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Room {{ room.room_number }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('students.room_search') }}">Search Rooms</a></li>
+    <li class="breadcrumb-item active">Room {{ room.room_number }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h4 class="mb-0">Room {{ room.room_number }}</h4>
+        <p class="text-muted mb-0 small">{{ room.floor.building.hostel.name }} - {{ room.floor.building.name }} - {{ room.floor.name or 'Floor ' + room.floor.floor_number|string }}</p>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="text-center p-3 bg-light rounded">
+              <div class="text-muted small">Room Type</div>
+              <span class="badge bg-info-subtle text-info mt-1">{{ room.room_type.title() }}</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-center p-3 bg-light rounded">
+              <div class="text-muted small">Capacity</div>
+              <div class="fw-bold fs-5 mt-1">{{ room.capacity }}</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-center p-3 bg-light rounded">
+              <div class="text-muted small">Available</div>
+              <div class="fw-bold fs-5 mt-1 text-success">{{ available_beds|length }}</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-center p-3 bg-light rounded">
+              <div class="text-muted small">Monthly Rent</div>
+              <div class="fw-bold fs-5 mt-1 text-success">₹{{ room.monthly_rent_rupees|int }}</div>
+            </div>
+          </div>
+        </div>
+
+        {% if room.amenities %}
+        <h6 class="border-bottom pb-2 mb-3">Amenities</h6>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% for amenity in room.amenities.split(',') %}
+          <span class="badge bg-secondary-subtle text-secondary px-3 py-2">
+            <i class="bi bi-check-circle me-1"></i>{{ amenity.strip() }}
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <h6 class="border-bottom pb-2 mb-3">Available Beds</h6>
+        {% if available_beds %}
+        <div class="row g-2">
+          {% for bed in available_beds %}
+          <div class="col-md-4">
+            <div class="card border">
+              <div class="card-body text-center py-3">
+                <i class="bi bi-door-open fs-3 text-success mb-2"></i>
+                <div class="fw-semibold">Bed {{ bed.bed_number }}</div>
+                <span class="badge bg-success-subtle text-success">Available</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning mb-0">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          No beds currently available in this room.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card sticky-top" style="top: 20px;">
+      <div class="card-header bg-primary-subtle">
+        <h5 class="mb-0">Book This Room</h5>
+      </div>
+      <div class="card-body">
+        {% if has_allocation %}
+        <div class="alert alert-info mb-0">
+          <i class="bi bi-info-circle me-2"></i>
+          You already have an active room allocation. To change rooms, please submit a transfer request from your dashboard.
+        </div>
+        {% elif not available_beds %}
+        <div class="alert alert-warning mb-0">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          No beds available for booking at this time.
+        </div>
+        {% else %}
+        <div class="mb-3">
+          <div class="fw-semibold mb-2">What you get:</div>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>{{ room.room_type.title() }} room</li>
+            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>{{ room.capacity }} bed capacity</li>
+            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>All amenities included</li>
+            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>24/7 security</li>
+          </ul>
+        </div>
+        <div class="d-grid">
+          <a href="{{ url_for('students.room_allocate', room_id=room.id) }}" class="btn btn-primary">
+            <i class="bi bi-check-circle me-1"></i> Book Now
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

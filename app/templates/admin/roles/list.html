@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Roles & Permissions{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Roles & Permissions</h2>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Role</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Permissions</th>
+            <th>Users</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for role in roles %}
+          <tr>
+            <td>
+              <span class="badge bg-primary-subtle text-primary">{{ role.display_name }}</span>
+            </td>
+            <td><code class="text-muted small">{{ role.name }}</code></td>
+            <td>{{ role.description }}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-outline-secondary" 
+                      data-bs-toggle="collapse" data-bs-target="#permissions{{ role.id }}">
+                <i class="bi bi-key me-1"></i> {{ role.permissions|length }} permissions
+              </button>
+              <div id="permissions{{ role.id }}" class="collapse mt-2">
+                <div class="d-flex flex-wrap gap-1">
+                  {% for perm in role.permissions %}
+                  <span class="badge bg-secondary-subtle text-secondary small">{{ perm.name }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge bg-info-subtle text-info">{{ role.users|length }} users</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-info mt-4">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>Note:</strong> Roles and permissions are system-defined and cannot be modified through the UI. 
+  Changes require database migration.
+</div>
+{% endblock %}

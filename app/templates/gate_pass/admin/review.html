@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Review Gate Pass{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('gate_pass.pending') }}">Pending Requests</a></li>
+    <li class="breadcrumb-item active">Review #{{ gate_pass.id }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Gate Pass Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Student</div>
+            <div class="fw-semibold">{{ gate_pass.student.user.full_name }}</div>
+            <div class="text-muted small">{{ gate_pass.student.roll_number }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Department</div>
+            <div class="fw-semibold">{{ gate_pass.student.department }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Purpose</div>
+            <div><span class="badge bg-info-subtle text-info">{{ gate_pass.purpose.replace('_', ' ').title() }}</span></div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Emergency Contact</div>
+            <div class="fw-semibold">{{ gate_pass.emergency_contact or '—' }}</div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted small">Destination</div>
+            <div class="fw-semibold">{{ gate_pass.destination }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Departure</div>
+            <div class="fw-semibold">{{ gate_pass.departure_date.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Expected Return</div>
+            <div class="fw-semibold">{{ gate_pass.expected_return_date.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Duration</div>
+            <div class="fw-semibold">{{ "%.1f"|format(gate_pass.duration_hours) }} hours</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Requested On</div>
+            <div class="fw-semibold">{{ gate_pass.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% if gate_pass.remarks %}
+          <div class="col-12">
+            <div class="text-muted small">Student Remarks</div>
+            <div class="p-2 bg-light rounded">{{ gate_pass.remarks }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header bg-primary-subtle">
+        <h5 class="mb-0">Review Decision</h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          
+          <div class="mb-3">
+            <label class="form-label">{{ form.status.label }}</label>
+            {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+            {% if form.status.errors %}
+              <div class="invalid-feedback">{{ form.status.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ form.review_notes.label }}</label>
+            {{ form.review_notes(class="form-control" + (" is-invalid" if form.review_notes.errors else ""), rows="4") }}
+            {% if form.review_notes.errors %}
+              <div class="invalid-feedback">{{ form.review_notes.errors[0] }}</div>
+            {% endif %}
+            <div class="form-text">Optional notes for the student</div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i> Submit Review
+            </button>
+            <a href="{{ url_for('gate_pass.pending') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

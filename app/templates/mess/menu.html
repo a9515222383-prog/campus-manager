@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Mess Menu{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">Mess Menu</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Hostel</label>
+                    <select name="hostel_id" class="form-select" onchange="this.form.submit()">
+                        {% for hostel in hostels %}
+                        <option value="{{ hostel.id }}" {% if hostel.id == selected_hostel %}selected{% endif %}>
+                            {{ hostel.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ menu_date.isoformat() }}" onchange="this.form.submit()">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if menus %}
+    <div class="row">
+        {% for menu in menus %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ menu.meal_type|title }}</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for item in menu.items_list %}
+                        <li><i class="bi bi-check-circle text-success"></i> {{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if menu.description %}
+                    <p class="text-muted small">{{ menu.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No menu available for this date
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

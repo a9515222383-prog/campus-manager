@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Request Room Transfer{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Request Transfer</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header bg-info-subtle">
+        <h5 class="mb-0">Current Allocation</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="text-muted small">Hostel</div>
+            <div class="fw-semibold">{{ current_allocation.hostel.name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Room</div>
+            <div class="fw-semibold">{{ current_allocation.room.room_number }}</div>
+          </div>
+          <div class="col-md-6 mt-2">
+            <div class="text-muted small">Building</div>
+            <div class="fw-semibold">{{ current_allocation.building.name }}</div>
+          </div>
+          <div class="col-md-6 mt-2">
+            <div class="text-muted small">Bed</div>
+            <div class="fw-semibold">Bed {{ current_allocation.bed.bed_number }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Request Room Transfer</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          <strong>Note:</strong> Your transfer request will be reviewed by the hostel administration. 
+          You will remain in your current room until the transfer is approved and completed.
+        </div>
+
+        <form method="post">
+          {{ form.hidden_tag() }}
+          
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">{{ form.requested_bed_id.label }}</label>
+              {{ form.requested_bed_id(class="form-select" + (" is-invalid" if form.requested_bed_id.errors else "")) }}
+              {% if form.requested_bed_id.errors %}
+                <div class="invalid-feedback">{{ form.requested_bed_id.errors[0] }}</div>
+              {% endif %}
+              <div class="form-text">Select the bed you want to transfer to</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">{{ form.reason.label }}</label>
+              {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else ""), rows="4") }}
+              {% if form.reason.errors %}
+                <div class="invalid-feedback">{{ form.reason.errors[0] }}</div>
+              {% endif %}
+              <div class="form-text">Minimum 20 characters. Please provide a detailed reason.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send me-1"></i> Submit Request
+            </button>
+            <a href="{{ url_for('students.index') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

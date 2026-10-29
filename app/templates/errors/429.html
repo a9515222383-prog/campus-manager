@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}429 Too Many Requests{% endblock %}
+{% block public_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center text-center">
+  <div>
+    <i class="bi bi-hourglass-split text-secondary" style="font-size:4rem;"></i>
+    <h1 class="display-4 fw-bold mt-3">429</h1>
+    <p class="lead text-muted">Too many requests. Please wait a moment and try again.</p>
+    <a href="/" class="btn btn-primary mt-3">Go Home</a>
+  </div>
+</div>
+{% endblock %}

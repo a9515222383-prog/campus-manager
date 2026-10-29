@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Create Building{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Admin</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.hostels') }}">Hostels</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.hostel_view', hostel_id=hostel.id) }}">{{ hostel.name }}</a></li>
+    <li class="breadcrumb-item active">Create Building</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Add Building to {{ hostel.name }}</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">{{ form.name.label }}</label>
+              {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+              {% if form.name.errors %}
+                <div class="invalid-feedback">{{ form.name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.code.label }}</label>
+              {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else "")) }}
+              {% if form.code.errors %}
+                <div class="invalid-feedback">{{ form.code.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.total_floors.label }}</label>
+              {{ form.total_floors(class="form-control" + (" is-invalid" if form.total_floors.errors else ""), type="number") }}
+              {% if form.total_floors.errors %}
+                <div class="invalid-feedback">{{ form.total_floors.errors[0] }}</div>
+              {% endif %}
+              <div class="form-text">Floors will be automatically created (Ground to N)</div>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_active(class="form-check-input") }}
+                {{ form.is_active.label(class="form-check-label") }}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i> Create Building
+            </button>
+            <a href="{{ url_for('admin.hostel_view', hostel_id=hostel.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

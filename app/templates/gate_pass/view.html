@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Gate Pass #{{ gate_pass.id }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('gate_pass.index') }}">Gate Passes</a></li>
+    <li class="breadcrumb-item active">#{{ gate_pass.id }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Gate Pass #{{ gate_pass.id }}</h5>
+        {% if gate_pass.status == 'pending' %}
+        <span class="badge bg-warning">Pending</span>
+        {% elif gate_pass.status == 'approved' %}
+        <span class="badge bg-success">Approved</span>
+        {% elif gate_pass.status == 'rejected' %}
+        <span class="badge bg-danger">Rejected</span>
+        {% elif gate_pass.status == 'active' %}
+        <span class="badge bg-primary">Active</span>
+        {% elif gate_pass.status == 'completed' %}
+        <span class="badge bg-secondary">Completed</span>
+        {% elif gate_pass.status == 'overdue' %}
+        <span class="badge bg-danger">Overdue</span>
+        {% elif gate_pass.status == 'cancelled' %}
+        <span class="badge bg-dark">Cancelled</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Student</div>
+            <div class="fw-semibold">{{ gate_pass.student.user.full_name }}</div>
+            <div class="text-muted small">{{ gate_pass.student.roll_number }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Purpose</div>
+            <div><span class="badge bg-info-subtle text-info">{{ gate_pass.purpose.replace('_', ' ').title() }}</span></div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted small">Destination</div>
+            <div class="fw-semibold">{{ gate_pass.destination }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Departure Date & Time</div>
+            <div class="fw-semibold">{{ gate_pass.departure_date.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Expected Return Date & Time</div>
+            <div class="fw-semibold">{{ gate_pass.expected_return_date.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% if gate_pass.emergency_contact %}
+          <div class="col-md-6">
+            <div class="text-muted small">Emergency Contact</div>
+            <div class="fw-semibold">{{ gate_pass.emergency_contact }}</div>
+          </div>
+          {% endif %}
+          {% if gate_pass.remarks %}
+          <div class="col-12">
+            <div class="text-muted small">Remarks</div>
+            <div>{{ gate_pass.remarks }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if gate_pass.status in ['approved', 'active', 'completed', 'overdue'] %}
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0">Tracking Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% if gate_pass.exit_time %}
+          <div class="col-md-6">
+            <div class="text-muted small">Exit Time</div>
+            <div class="fw-semibold text-success">
+              <i class="bi bi-box-arrow-right me-1"></i>
+              {{ gate_pass.exit_time.strftime('%d %b %Y, %I:%M %p') }}
+            </div>
+            {% if gate_pass.exit_scanner %}
+            <div class="text-muted small">Scanned by: {{ gate_pass.exit_scanner.full_name }}</div>
+            {% endif %}
+          </div>
+          {% endif %}
+          {% if gate_pass.entry_time %}
+          <div class="col-md-6">
+            <div class="text-muted small">Entry Time</div>
+            <div class="fw-semibold text-primary">
+              <i class="bi bi-box-arrow-in-left me-1"></i>
+              {{ gate_pass.entry_time.strftime('%d %b %Y, %I:%M %p') }}
+            </div>
+            {% if gate_pass.entry_scanner %}
+            <div class="text-muted small">Scanned by: {{ gate_pass.entry_scanner.full_name }}</div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if gate_pass.reviewed_by %}
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">Review Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Reviewed By</div>
+            <div class="fw-semibold">{{ gate_pass.reviewer.full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Reviewed At</div>
+            <div class="fw-semibold">{{ gate_pass.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% if gate_pass.review_notes %}
+          <div class="col-12">
+            <div class="text-muted small">Review Notes</div>
+            <div>{{ gate_pass.review_notes }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if gate_pass.status == 'approved' and gate_pass.qr_code %}
+    <div class="card mb-4">
+      <div class="card-header bg-success-subtle">
+        <h6 class="mb-0">QR Code</h6>
+      </div>
+      <div class="card-body text-center">
+        <div id="qrcode" class="mb-3"></div>
+        <p class="text-muted small mb-0">Scan this QR code at the gate</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">Timeline</h6>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          {% for log in gate_pass.logs|reverse %}
+          <div class="timeline-item">
+            <div class="timeline-marker bg-{{ 'success' if log.action == 'approved' else 'primary' if log.action == 'exit' or log.action == 'entry' else 'secondary' }}"></div>
+            <div class="timeline-content">
+              <div class="small fw-semibold">{{ log.action.replace('_', ' ').title() }}</div>
+              <div class="text-muted small">{{ log.timestamp.strftime('%d %b, %I:%M %p') }}</div>
+              {% if log.performer %}
+              <div class="text-muted small">by {{ log.performer.full_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if gate_pass.status == 'approved' and gate_pass.qr_code %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+new QRCode(document.getElementById("qrcode"), {
+  text: "{{ gate_pass.qr_code }}",
+  width: 200,
+  height: 200
+});
+</script>
+{% endif %}
+{% endblock %}

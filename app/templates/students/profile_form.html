@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Profile{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">{{ action }} Profile</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">{{ action }} Your Profile</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {{ form.hidden_tag() }}
+          
+          <h6 class="border-bottom pb-2 mb-3">Personal Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">{{ form.roll_number.label }}</label>
+              {{ form.roll_number(class="form-control" + (" is-invalid" if form.roll_number.errors else ""), readonly=(action=='Update')) }}
+              {% if form.roll_number.errors %}
+                <div class="invalid-feedback">{{ form.roll_number.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.date_of_birth.label }}</label>
+              {{ form.date_of_birth(class="form-control" + (" is-invalid" if form.date_of_birth.errors else "")) }}
+              {% if form.date_of_birth.errors %}
+                <div class="invalid-feedback">{{ form.date_of_birth.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.department.label }}</label>
+              {{ form.department(class="form-control" + (" is-invalid" if form.department.errors else "")) }}
+              {% if form.department.errors %}
+                <div class="invalid-feedback">{{ form.department.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.course.label }}</label>
+              {{ form.course(class="form-control" + (" is-invalid" if form.course.errors else "")) }}
+              {% if form.course.errors %}
+                <div class="invalid-feedback">{{ form.course.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">{{ form.year.label }}</label>
+              {{ form.year(class="form-select" + (" is-invalid" if form.year.errors else "")) }}
+              {% if form.year.errors %}
+                <div class="invalid-feedback">{{ form.year.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">{{ form.blood_group.label }}</label>
+              {{ form.blood_group(class="form-select" + (" is-invalid" if form.blood_group.errors else "")) }}
+              {% if form.blood_group.errors %}
+                <div class="invalid-feedback">{{ form.blood_group.errors[0] }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <h6 class="border-bottom pb-2 mb-3">Emergency Contact</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">{{ form.emergency_contact_name.label }}</label>
+              {{ form.emergency_contact_name(class="form-control" + (" is-invalid" if form.emergency_contact_name.errors else "")) }}
+              {% if form.emergency_contact_name.errors %}
+                <div class="invalid-feedback">{{ form.emergency_contact_name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.emergency_contact_phone.label }}</label>
+              {{ form.emergency_contact_phone(class="form-control" + (" is-invalid" if form.emergency_contact_phone.errors else "")) }}
+              {% if form.emergency_contact_phone.errors %}
+                <div class="invalid-feedback">{{ form.emergency_contact_phone.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.emergency_contact_relation.label }}</label>
+              {{ form.emergency_contact_relation(class="form-control" + (" is-invalid" if form.emergency_contact_relation.errors else "")) }}
+              {% if form.emergency_contact_relation.errors %}
+                <div class="invalid-feedback">{{ form.emergency_contact_relation.errors[0] }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <h6 class="border-bottom pb-2 mb-3">Parent/Guardian Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">{{ form.parent_name.label }}</label>
+              {{ form.parent_name(class="form-control" + (" is-invalid" if form.parent_name.errors else "")) }}
+              {% if form.parent_name.errors %}
+                <div class="invalid-feedback">{{ form.parent_name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.parent_phone.label }}</label>
+              {{ form.parent_phone(class="form-control" + (" is-invalid" if form.parent_phone.errors else "")) }}
+              {% if form.parent_phone.errors %}
+                <div class="invalid-feedback">{{ form.parent_phone.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.parent_email.label }}</label>
+              {{ form.parent_email(class="form-control" + (" is-invalid" if form.parent_email.errors else ""), type="email") }}
+              {% if form.parent_email.errors %}
+                <div class="invalid-feedback">{{ form.parent_email.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">{{ form.permanent_address.label }}</label>
+              {{ form.permanent_address(class="form-control" + (" is-invalid" if form.permanent_address.errors else ""), rows="2") }}
+              {% if form.permanent_address.errors %}
+                <div class="invalid-feedback">{{ form.permanent_address.errors[0] }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <h6 class="border-bottom pb-2 mb-3">ID Proof & Documents</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">{{ form.id_proof_type.label }}</label>
+              {{ form.id_proof_type(class="form-select" + (" is-invalid" if form.id_proof_type.errors else "")) }}
+              {% if form.id_proof_type.errors %}
+                <div class="invalid-feedback">{{ form.id_proof_type.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.id_proof_number.label }}</label>
+              {{ form.id_proof_number(class="form-control" + (" is-invalid" if form.id_proof_number.errors else "")) }}
+              {% if form.id_proof_number.errors %}
+                <div class="invalid-feedback">{{ form.id_proof_number.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.id_proof_document.label }}</label>
+              {{ form.id_proof_document(class="form-control" + (" is-invalid" if form.id_proof_document.errors else "")) }}
+              {% if form.id_proof_document.errors %}
+                <div class="invalid-feedback">{{ form.id_proof_document.errors[0] }}</div>
+              {% endif %}
+              {% if profile and profile.id_proof_document %}
+                <div class="form-text">Current: {{ profile.id_proof_document.split('/')[-1] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.avatar.label }}</label>
+              {{ form.avatar(class="form-control" + (" is-invalid" if form.avatar.errors else "")) }}
+              {% if form.avatar.errors %}
+                <div class="invalid-feedback">{{ form.avatar.errors[0] }}</div>
+              {% endif %}
+              {% if profile and profile.avatar %}
+                <div class="form-text">Current: {{ profile.avatar.split('/')[-1] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.medical_conditions.label }}</label>
+              {{ form.medical_conditions(class="form-control" + (" is-invalid" if form.medical_conditions.errors else ""), rows="2") }}
+              {% if form.medical_conditions.errors %}
+                <div class="invalid-feedback">{{ form.medical_conditions.errors[0] }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i> {{ action }} Profile
+            </button>
+            <a href="{{ url_for('students.index') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

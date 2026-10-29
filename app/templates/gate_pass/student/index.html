@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}My Gate Passes{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">My Gate Passes</h2>
+  <a href="{{ url_for('gate_pass.create_request') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> New Request
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-clock-history fs-1 text-warning mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.pending }}</div>
+        <div class="text-muted small">Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-check-circle fs-1 text-success mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.active }}</div>
+        <div class="text-muted small">Active</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-exclamation-triangle fs-1 text-danger mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.overdue }}</div>
+        <div class="text-muted small">Overdue</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-list-check fs-1 text-info mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.total }}</div>
+        <div class="text-muted small">Total</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if gate_passes %}
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">Recent Gate Passes</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Purpose</th>
+            <th>Destination</th>
+            <th>Departure</th>
+            <th>Expected Return</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gp in gate_passes %}
+          <tr>
+            <td><span class="badge bg-info-subtle text-info">{{ gp.purpose.replace('_', ' ').title() }}</span></td>
+            <td>{{ gp.destination }}</td>
+            <td>{{ gp.departure_date.strftime('%d %b %I:%M %p') }}</td>
+            <td>{{ gp.expected_return_date.strftime('%d %b %I:%M %p') }}</td>
+            <td>
+              {% if gp.status == 'pending' %}
+              <span class="badge bg-warning">Pending</span>
+              {% elif gp.status == 'approved' %}
+              <span class="badge bg-success">Approved</span>
+              {% elif gp.status == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+              {% elif gp.status == 'active' %}
+              <span class="badge bg-primary">Active</span>
+              {% elif gp.status == 'completed' %}
+              <span class="badge bg-secondary">Completed</span>
+              {% elif gp.status == 'overdue' %}
+              <span class="badge bg-danger">Overdue</span>
+              {% elif gp.status == 'cancelled' %}
+              <span class="badge bg-dark">Cancelled</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if gp.status == 'pending' %}
+              <form method="post" action="{{ url_for('gate_pass.cancel', pass_id=gp.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this request?')">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-3">No gate passes yet.</p>
+    <a href="{{ url_for('gate_pass.create_request') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i> Create Your First Gate Pass
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

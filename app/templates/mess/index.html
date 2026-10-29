@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Mess Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Mess Dashboard</h2>
+    {% if current_user.has_permission('mess.manage') %}
+    <div>
+        <a href="{{ url_for('mess.menu_create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Menu
+        </a>
+        <a href="{{ url_for('mess.bill_generate') }}" class="btn btn-outline-primary">
+            <i class="bi bi-receipt"></i> Generate Bills
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Today's Menu - {{ today.strftime('%d %B %Y') }}</h5>
+            </div>
+            <div class="card-body">
+                {% for hostel in hostels %}
+                <h6 class="text-primary">{{ hostel.name }}</h6>
+                {% if menus[hostel.id] %}
+                <div class="row mb-3">
+                    {% for menu in menus[hostel.id] %}
+                    <div class="col-md-6 mb-2">
+                        <div class="border p-3 rounded">
+                            <h6 class="text-muted">{{ menu.meal_type|title }}</h6>
+                            <p class="mb-0">{{ menu.items }}</p>
+                            {% if menu.description %}
+                            <small class="text-muted">{{ menu.description }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No menu set for today.</p>
+                {% endif %}
+                <hr>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if low_stock %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Low Stock Alert</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Hostel</th>
+                                <th>Current Quantity</th>
+                                <th>Reorder Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in low_stock %}
+                            <tr>
+                                <td>{{ item.item_name }}</td>
+                                <td>{{ item.hostel.name }}</td>
+                                <td class="text-danger"><strong>{{ item.quantity }} {{ item.unit }}</strong></td>
+                                <td>{{ item.reorder_level }} {{ item.unit }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

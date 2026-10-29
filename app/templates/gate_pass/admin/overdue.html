@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Overdue Gate Passes{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Overdue Gate Passes</h2>
+  <span class="badge bg-danger-subtle text-danger fs-5">{{ gate_passes|length }} Overdue</span>
+</div>
+
+{% if gate_passes %}
+<div class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  <strong>Alert:</strong> These students have not returned within the expected time.
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Student</th>
+            <th>Contact</th>
+            <th>Destination</th>
+            <th>Expected Return</th>
+            <th>Overdue By</th>
+            <th>Emergency Contact</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gp in gate_passes %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ gp.student.user.full_name }}</div>
+              <div class="text-muted small">{{ gp.student.roll_number }}</div>
+            </td>
+            <td>{{ gp.student.user.phone or '—' }}</td>
+            <td>{{ gp.destination }}</td>
+            <td>{{ gp.expected_return_date.strftime('%d %b, %I:%M %p') }}</td>
+            <td>
+              {% set now = None %}
+              {% set hours = ((now or gp.expected_return_date).timestamp() - gp.expected_return_date.timestamp()) / 3600 %}
+              <span class="text-danger fw-semibold">{{ "%.1f"|format(hours|abs) }} hours</span>
+            </td>
+            <td>{{ gp.emergency_contact or '—' }}</td>
+            <td>
+              <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-eye"></i> View
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-check-circle fs-1 text-success mb-3"></i>
+    <p class="mb-0">No overdue gate passes. All students are on time!</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

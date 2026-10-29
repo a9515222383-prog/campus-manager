@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ building.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Admin</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.hostels') }}">Hostels</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.hostel_view', hostel_id=building.hostel.id) }}">{{ building.hostel.name }}</a></li>
+    <li class="breadcrumb-item active">{{ building.name }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="mb-1">{{ building.name }}</h2>
+    <div>
+      <span class="badge bg-secondary-subtle text-secondary">{{ building.code }}</span>
+      <span class="badge bg-{% if building.is_active %}success{% else %}danger{% endif %}-subtle text-{% if building.is_active %}success{% else %}danger{% endif %}">
+        {% if building.is_active %}Active{% else %}Inactive{% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <div class="fw-bold fs-4">{{ building.total_floors }}</div>
+        <div class="text-muted small">Total Floors</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <div class="fw-bold fs-4">{{ building.total_capacity }}</div>
+        <div class="text-muted small">Total Capacity</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <div class="fw-bold fs-4">{{ building.current_occupancy }}</div>
+        <div class="text-muted small">Current Occupancy</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">Floors & Rooms</h5>
+  </div>
+  <div class="card-body">
+    {% if floors %}
+    <div class="accordion" id="floorsAccordion">
+      {% for floor in floors %}
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" 
+                  data-bs-toggle="collapse" data-bs-target="#floor{{ floor.id }}">
+            <span class="me-3">
+              <i class="bi bi-{% if floor.floor_number == 0 %}house-door{% else %}layers{% endif %} me-2"></i>
+              <strong>{{ floor.floor_name }}</strong>
+            </span>
+            <span class="badge bg-secondary-subtle text-secondary me-2">{{ floor.rooms|length }} rooms</span>
+            <span class="badge bg-primary-subtle text-primary">Capacity: {{ floor.total_capacity }}</span>
+          </button>
+        </h2>
+        <div id="floor{{ floor.id }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+             data-bs-parent="#floorsAccordion">
+          <div class="accordion-body">
+            <div class="d-flex justify-content-end mb-3">
+              <a href="{{ url_for('admin.room_create', floor_id=floor.id) }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Add Room
+              </a>
+            </div>
+            {% if floor.rooms %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Room</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Rent</th>
+                    <th>Status</th>
+                    <th>Occupancy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for room in floor.rooms %}
+                  <tr>
+                    <td class="fw-semibold">{{ room.room_number }}</td>
+                    <td><span class="badge bg-info-subtle text-info">{{ room.room_type.title() }}</span></td>
+                    <td>{{ room.capacity }} beds</td>
+                    <td>₹{{ room.monthly_rent }}</td>
+                    <td>
+                      <span class="badge bg-{% if room.is_active %}success{% else %}danger{% endif %}-subtle text-{% if room.is_active %}success{% else %}danger{% endif %}">
+                        {% if room.is_active %}Active{% else %}Inactive{% endif %}
+                      </span>
+                    </td>
+                    <td>{{ room.current_occupancy }}/{{ room.capacity }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-3">
+              <p class="mb-2">No rooms on this floor</p>
+              <a href="{{ url_for('admin.room_create', floor_id=floor.id) }}" class="btn btn-sm btn-outline-primary">Add First Room</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-4">
+      <p>No floors found</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

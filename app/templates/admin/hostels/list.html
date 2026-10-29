@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Hostels{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Hostel Management</h2>
+  <a href="{{ url_for('admin.hostel_create') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> Create Hostel
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon bg-primary-subtle text-primary rounded-3 p-3">
+            <i class="bi bi-building fs-4"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Total Hostels</div>
+            <div class="fw-bold fs-4">{{ stats.total_hostels }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon bg-success-subtle text-success rounded-3 p-3">
+            <i class="bi bi-buildings fs-4"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Total Buildings</div>
+            <div class="fw-bold fs-4">{{ stats.total_buildings }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon bg-info-subtle text-info rounded-3 p-3">
+            <i class="bi bi-door-open fs-4"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Total Rooms</div>
+            <div class="fw-bold fs-4">{{ stats.total_rooms }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon bg-warning-subtle text-warning rounded-3 p-3">
+            <i class="bi bi-bed fs-4"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Total Capacity</div>
+            <div class="fw-bold fs-4">{{ stats.total_capacity }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for hostel in hostels %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+          <h5 class="mb-0">{{ hostel.name }}</h5>
+          <span class="badge bg-secondary-subtle text-secondary">{{ hostel.code }}</span>
+          <span class="badge bg-{% if hostel.gender == 'male' %}primary{% elif hostel.gender == 'female' %}danger{% else %}info{% endif %}-subtle text-{% if hostel.gender == 'male' %}primary{% elif hostel.gender == 'female' %}danger{% else %}info{% endif %}">
+            {{ hostel.gender.title() }}
+          </span>
+        </div>
+        <span class="badge bg-{% if hostel.is_active %}success{% else %}danger{% endif %}-subtle text-{% if hostel.is_active %}success{% else %}danger{% endif %}">
+          {% if hostel.is_active %}Active{% else %}Inactive{% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        {% if hostel.address %}
+        <div class="mb-2">
+          <i class="bi bi-geo-alt text-muted"></i>
+          <span class="text-muted small">{{ hostel.address }}</span>
+        </div>
+        {% endif %}
+        {% if hostel.phone %}
+        <div class="mb-3">
+          <i class="bi bi-telephone text-muted"></i>
+          <span class="text-muted small">{{ hostel.phone }}</span>
+        </div>
+        {% endif %}
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <div class="text-center p-2 bg-light rounded">
+              <div class="fw-bold">{{ hostel.buildings|length }}</div>
+              <div class="text-muted small">Buildings</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="text-center p-2 bg-light rounded">
+              <div class="fw-bold">{{ hostel.total_capacity }}</div>
+              <div class="text-muted small">Capacity</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="text-center p-2 bg-light rounded">
+              <div class="fw-bold">{{ hostel.current_occupancy }}</div>
+              <div class="text-muted small">Occupied</div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('admin.hostel_view', hostel_id=hostel.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+            <i class="bi bi-eye me-1"></i> View Details
+          </a>
+          <a href="{{ url_for('admin.building_create', hostel_id=hostel.id) }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-plus-circle"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body text-center text-muted py-5">
+        <i class="bi bi-building fs-1 d-block mb-3"></i>
+        <p class="mb-3">No hostels created yet</p>
+        <a href="{{ url_for('admin.hostel_create') }}" class="btn btn-primary">Create First Hostel</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

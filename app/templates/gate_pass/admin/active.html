@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Active Gate Passes{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Active Gate Passes</h2>
+  <span class="badge bg-primary-subtle text-primary fs-5">{{ gate_passes|length }} Active</span>
+</div>
+
+{% if gate_passes %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Student</th>
+            <th>Destination</th>
+            <th>Exit Time</th>
+            <th>Expected Return</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gp in gate_passes %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ gp.student.user.full_name }}</div>
+              <div class="text-muted small">{{ gp.student.roll_number }}</div>
+            </td>
+            <td>{{ gp.destination }}</td>
+            <td>{{ gp.exit_time.strftime('%d %b, %I:%M %p') if gp.exit_time else '—' }}</td>
+            <td>{{ gp.expected_return_date.strftime('%d %b, %I:%M %p') }}</td>
+            <td>
+              {% if gp.is_overdue %}
+              <span class="badge bg-danger">Overdue</span>
+              {% else %}
+              <span class="badge bg-primary">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i> View
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-0">No active gate passes.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

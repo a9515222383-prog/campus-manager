@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}My Mess Bills{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Mess Bills</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Bills</h6>
+                <h3>{{ bills|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Amount</h6>
+                <h3>₹{{ (total_amount / 100)|int }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Bill History</h5>
+    </div>
+    <div class="card-body">
+        {% if bills %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Breakfast</th>
+                        <th>Lunch</th>
+                        <th>Dinner</th>
+                        <th>Snacks</th>
+                        <th>Total Meals</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td><strong>{{ bill.billing_month.strftime('%B %Y') }}</strong></td>
+                        <td>{{ bill.breakfast_count }}</td>
+                        <td>{{ bill.lunch_count }}</td>
+                        <td>{{ bill.dinner_count }}</td>
+                        <td>{{ bill.snacks_count }}</td>
+                        <td><strong>{{ bill.total_meals }}</strong></td>
+                        <td>₹{{ (bill.total_amount / 100)|int }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if bill.status == 'finalized' else 'secondary' }}">
+                                {{ bill.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('mess.bill_detail', id=bill.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No mess bills found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> Mess bills are generated monthly based on your meal attendance. Contact the mess manager for any queries.
+</div>
+{% endblock %}

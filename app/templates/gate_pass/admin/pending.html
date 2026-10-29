@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Pending Gate Passes{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Pending Gate Pass Requests</h2>
+  <span class="badge bg-warning-subtle text-warning fs-5">{{ gate_passes|length }} Pending</span>
+</div>
+
+{% if gate_passes %}
+<div class="row g-3">
+  {% for gp in gate_passes %}
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ gp.student.user.full_name }}</strong>
+          <div class="text-muted small">{{ gp.student.roll_number }}</div>
+        </div>
+        <span class="badge bg-info-subtle text-info">{{ gp.purpose.replace('_', ' ').title() }}</span>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <div class="text-muted small">Destination</div>
+          <div class="fw-semibold">{{ gp.destination }}</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="text-muted small">Departure</div>
+            <div>{{ gp.departure_date.strftime('%d %b, %I:%M %p') }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Return</div>
+            <div>{{ gp.expected_return_date.strftime('%d %b, %I:%M %p') }}</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('gate_pass.review', pass_id=gp.id) }}" class="btn btn-sm btn-primary flex-grow-1">
+            <i class="bi bi-check-circle me-1"></i> Review
+          </a>
+          <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-eye"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-0">No pending gate pass requests.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}My Invoices{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Invoices</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Invoices</h6>
+                <h3>{{ stats.total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h6 class="text-muted">Pending</h6>
+                <h3 class="text-warning">{{ stats.pending }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Paid</h6>
+                <h3 class="text-success">{{ stats.paid }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h6 class="text-muted">Overdue</h6>
+                <h3 class="text-danger">{{ stats.overdue }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Invoice History</h5>
+    </div>
+    <div class="card-body">
+        {% if invoices %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Due Date</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td><strong>{{ invoice.invoice_number }}</strong></td>
+                        <td>{{ invoice.invoice_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ invoice.due_date.strftime('%d %b %Y') }}</td>
+                        <td>₹{{ (invoice.total_amount / 100)|int }}</td>
+                        <td class="text-success">₹{{ (invoice.paid_amount / 100)|int }}</td>
+                        <td class="text-danger">₹{{ (invoice.balance_due / 100)|int }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if invoice.status == 'paid' else ('danger' if invoice.status == 'overdue' else 'warning') }}">
+                                {{ invoice.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('finance.invoice_detail', id=invoice.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No invoices found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

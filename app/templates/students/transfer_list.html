@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Transfer Requests{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">My Transfer Requests</h2>
+  <a href="{{ url_for('students.transfer_create') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> New Request
+  </a>
+</div>
+
+{% if transfers %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Status</th>
+            <th>Reviewed By</th>
+            <th>Review Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for transfer in transfers %}
+          <tr>
+            <td>{{ transfer.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if transfer.current_bed %}
+              {{ transfer.current_bed.room.room_number }} - Bed {{ transfer.current_bed.bed_number }}
+              {% else %}
+              <span class="text-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if transfer.requested_bed %}
+              {{ transfer.requested_bed.room.room_number }} - Bed {{ transfer.requested_bed.bed_number }}
+              {% else %}
+              <span class="text-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if transfer.status == 'pending' %}
+              <span class="badge bg-warning">Pending</span>
+              {% elif transfer.status == 'approved' %}
+              <span class="badge bg-info">Approved</span>
+              {% elif transfer.status == 'completed' %}
+              <span class="badge bg-success">Completed</span>
+              {% elif transfer.status == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if transfer.reviewer %}
+              {{ transfer.reviewer.full_name }}
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if transfer.reviewed_at %}
+              {{ transfer.reviewed_at.strftime('%d %b %Y') }}
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="6" class="bg-light">
+              <div class="small">
+                <strong>Reason:</strong> {{ transfer.reason }}
+                {% if transfer.review_notes %}
+                <div class="mt-1"><strong>Review Notes:</strong> {{ transfer.review_notes }}</div>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-3">No transfer requests yet.</p>
+    <a href="{{ url_for('students.transfer_create') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i> Create Transfer Request
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
