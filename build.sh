@@ -3,10 +3,11 @@
 
 set -o errexit
 
+echo "Installing dependencies..."
 pip install -r requirements.txt
 
-# Run migrations
+echo "Running database migrations..."
 flask db upgrade
 
-# Seed database (only if tables are empty)
-python scripts/seed.py
+echo "Seeding database..."
+python scripts/seed.py || echo "Seeding failed or already complete"
