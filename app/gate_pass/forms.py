@@ -17,10 +17,10 @@ class GatePassRequestForm(FlaskForm):
     destination = StringField("Destination", validators=[DataRequired(), Length(max=200)])
     departure_date = DateTimeField("Departure Date & Time", 
                                   validators=[DataRequired()],
-                                  format='%Y-%m-%dT%H:%M')
+                                  format='%Y-%m-%d %H:%M')
     expected_return_date = DateTimeField("Expected Return Date & Time", 
                                         validators=[DataRequired()],
-                                        format='%Y-%m-%dT%H:%M')
+                                        format='%Y-%m-%d %H:%M')
     emergency_contact = StringField("Emergency Contact Number", validators=[Optional(), Length(max=20)])
     remarks = TextAreaField("Additional Remarks", validators=[Optional(), Length(max=500)])
 
