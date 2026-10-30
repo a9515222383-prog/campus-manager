@@ -21,6 +21,30 @@ class AuditLog(db.Model):
     def __repr__(self):
         return f"<AuditLog {self.action} by user {self.user_id}>"
 
+    @classmethod
+    def log_action(cls, resource_type, action, resource_id, user_id, description=None, extra_data=None):
+        """
+        Create an audit log entry
+        
+        Args:
+            resource_type: Type of resource (e.g., 'gate_pass', 'user', 'room')
+            action: Action performed (e.g., 'create', 'update', 'delete', 'review')
+            resource_id: ID of the resource
+            user_id: ID of user performing the action
+            description: Optional description
+            extra_data: Optional JSON data
+        """
+        log = cls(
+            user_id=user_id,
+            action=f"{resource_type}.{action}",
+            resource_type=resource_type,
+            resource_id=resource_id,
+            description=description,
+            extra_data=extra_data
+        )
+        db.session.add(log)
+        return log
+
 
 class SystemSetting(db.Model):
     __tablename__ = "system_settings"
