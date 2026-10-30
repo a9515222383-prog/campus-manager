@@ -1,0 +1,269 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║              GATE PASS QR SCANNING - QUICK GUIDE                  ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+┌───────────────────────────────────────────────────────────────────┐
+│ METHOD 1: QR SCANNER DEVICE (Fastest)                            │
+├───────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Equipment: USB/Bluetooth 2D Scanner (~$35)                       │
+│                                                                   │
+│  Steps:                                                           │
+│  1. Login: security@hostelos.local                                │
+│  2. Click: Gate Pass → Scan QR                                    │
+│  3. Click in input box                                            │
+│  4. Point scanner at student's phone                              │
+│  5. Scanner types code automatically                              │
+│  6. Click: EXIT or ENTRY                                          │
+│  7. Done! ✅                                                       │
+│                                                                   │
+│  Time: ~5 seconds per scan                                        │
+│                                                                   │
+└───────────────────────────────────────────────────────────────────┘
+
+┌───────────────────────────────────────────────────────────────────┐
+│ METHOD 2: PHONE CAMERA (No Equipment Needed)                      │
+├───────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Equipment: Any smartphone                                        │
+│                                                                   │
+│  Steps:                                                           │
+│  1. Open phone camera or QR reader app                            │
+│  2. Point at student's QR code                                    │
+│  3. Phone shows 64-character code                                 │
+│  4. On computer: Gate Pass → Scan QR                              │
+│  5. Copy-paste the code                                           │
+│  6. Click: EXIT or ENTRY                                          │
+│  7. Done! ✅                                                       │
+│                                                                   │
+│  Time: ~15 seconds per scan                                       │
+│                                                                   │
+└───────────────────────────────────────────────────────────────────┘
+
+┌───────────────────────────────────────────────────────────────────┐
+│ METHOD 3: MANUAL ENTRY (Backup Method)                            │
+├───────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Equipment: Just keyboard                                         │
+│                                                                   │
+│  Steps:                                                           │
+│  1. Student shows gate pass details                               │
+│  2. Type/paste 64-character QR code                               │
+│  3. Login: security@hostelos.local                                │
+│  4. Gate Pass → Scan QR                                           │
+│  5. Enter the code                                                │
+│  6. Click: EXIT or ENTRY                                          │
+│  7. Done! ✅                                                       │
+│                                                                   │
+│  Time: ~30 seconds per scan                                       │
+│                                                                   │
+└───────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════
+                         STUDENT LEAVING
+═══════════════════════════════════════════════════════════════════
+
+Student Action:
+  1. Opens phone
+  2. Goes to Gate Pass → My Gate Passes
+  3. Opens approved gate pass
+  4. Shows QR code to security
+
+Security Action:
+  1. Opens: Gate Pass → Scan QR
+  2. Scans QR code (any method)
+  3. Clicks: EXIT button
+  4. Verifies: "Exit recorded" ✅
+
+Result:
+  ✅ Exit time recorded
+  ✅ Status: Approved → Active
+  ✅ Student can leave
+
+
+═══════════════════════════════════════════════════════════════════
+                        STUDENT RETURNING
+═══════════════════════════════════════════════════════════════════
+
+Student Action:
+  1. Opens phone
+  2. Goes to Gate Pass → My Gate Passes
+  3. Opens SAME gate pass
+  4. Shows SAME QR code to security
+
+Security Action:
+  1. Opens: Gate Pass → Scan QR
+  2. Scans SAME QR code
+  3. Clicks: ENTRY button
+  4. Verifies: "Entry recorded" ✅
+
+Result:
+  ✅ Entry time recorded
+  ✅ Status: Active → Completed
+  ✅ Student is back
+
+
+═══════════════════════════════════════════════════════════════════
+                     SECURITY LOGIN INFO
+═══════════════════════════════════════════════════════════════════
+
+Email:    security@hostelos.local
+Password: Security123!
+
+Quick Access:
+  Dashboard → Gate Pass → Scan QR
+
+
+═══════════════════════════════════════════════════════════════════
+                          QR CODE INFO
+═══════════════════════════════════════════════════════════════════
+
+Format:     SHA-256 hash
+Length:     64 characters
+Example:    2412b09fbdbb153e6ef8a3c4d5f7e9a1...
+
+When Generated:  When warden APPROVES gate pass
+Used For:        Exit scan AND Entry scan (same code)
+
+
+═══════════════════════════════════════════════════════════════════
+                       COMMON ERRORS
+═══════════════════════════════════════════════════════════════════
+
+Error: "Invalid QR code"
+→ Check: Code is exactly 64 characters
+→ Check: No spaces before/after
+→ Solution: Re-scan or re-copy
+
+Error: "Exit already recorded"
+→ Reason: Already scanned exit for this pass
+→ Solution: If student returning, click ENTRY not EXIT
+
+Error: "No exit record found"
+→ Reason: Trying to scan entry without exit
+→ Solution: Student must EXIT first, ENTRY later
+
+Error: "Gate pass is not approved"
+→ Reason: Gate pass still pending warden approval
+→ Solution: Ask warden to review and approve first
+
+
+═══════════════════════════════════════════════════════════════════
+                     SCANNING SCREEN
+═══════════════════════════════════════════════════════════════════
+
+URL: https://your-app.onrender.com/gate-pass/scan
+
+┌─────────────────────────────────────────────────────────────────┐
+│                   Gate Security Scanner                         │
+│           Scan student QR codes for exit and entry              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│                      🔲 QR Scan Icon                            │
+│                                                                 │
+│   ┌──────────────────────────┬──────────┬──────────┐           │
+│   │ Scan or enter QR code    │   EXIT   │  ENTRY   │           │
+│   └──────────────────────────┴──────────┴──────────┘           │
+│                                                                 │
+│         Scan the QR code or manually enter the code            │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│    📤 Exit Scan              📥 Entry Scan                      │
+│    Student leaving            Student returning                │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════
+                    SUCCESS MESSAGE
+═══════════════════════════════════════════════════════════════════
+
+After EXIT scan:
+
+    ✅ Exit Recorded Successfully!
+
+    Student: Rahul Sharma
+    Destination: Mumbai, Maharashtra
+    Expected Return: 02 Nov 2026, 06:00 PM
+
+              [Scan Another]
+
+
+After ENTRY scan:
+
+    ✅ Entry Recorded Successfully!
+
+    Student: Rahul Sharma
+    Exit Time: 30 Oct 2026, 10:00 AM
+    Entry Time: 02 Nov 2026, 05:30 PM
+
+              [Scan Another]
+
+
+═══════════════════════════════════════════════════════════════════
+                    RECOMMENDED SCANNER
+═══════════════════════════════════════════════════════════════════
+
+Product:  2D/QR Wireless Barcode Scanner
+Price:    $30-50 USD
+Type:     USB or Bluetooth
+Brands:   NADAMOO, Tera, Eyoyo, Inateck
+
+Features needed:
+  ✅ 2D scanning (can read QR codes)
+  ✅ Can scan from phone screens
+  ✅ Plug-and-play (no software needed)
+  ✅ Works like keyboard input
+
+Where to buy:
+  - Amazon
+  - AliExpress
+  - Local electronics stores
+
+Alternative:
+  - Use any smartphone with camera (FREE!)
+
+
+═══════════════════════════════════════════════════════════════════
+                        WORKFLOW SUMMARY
+═══════════════════════════════════════════════════════════════════
+
+1. Student requests gate pass     → Status: Pending
+2. Warden approves                → Status: Approved (QR generated)
+3. Student shows QR at gate       → Security scans
+4. Security clicks EXIT           → Status: Active (leaving)
+5. Student returns to gate        → Shows SAME QR
+6. Security clicks ENTRY          → Status: Completed (back)
+
+Total: Same QR code used twice (exit + entry)
+
+
+═══════════════════════════════════════════════════════════════════
+                       SECURITY CHECKLIST
+═══════════════════════════════════════════════════════════════════
+
+Before scanning:
+  □ Check student ID card
+  □ Verify face matches profile
+  □ Note destination and purpose
+  □ Check return time is reasonable
+
+During scan:
+  □ Scan QR code
+  □ Click correct button (EXIT or ENTRY)
+  □ Wait for confirmation message
+  □ Verify student name matches
+
+After scan:
+  □ Inform student: "Exit/Entry recorded"
+  □ Note any issues in remarks
+  □ Click "Scan Another" for next student
+
+
+═══════════════════════════════════════════════════════════════════
+
+Print this guide and keep at security desk for quick reference!
+
+═══════════════════════════════════════════════════════════════════
