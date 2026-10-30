@@ -24,8 +24,9 @@ class GatePass(db.Model):
     review_notes = db.Column(db.Text)
     reviewed_at = db.Column(db.DateTime)
     
-    # QR Code
+    # QR Code and OTP
     qr_code = db.Column(db.String(64), unique=True)  # SHA-256 hash
+    otp_code = db.Column(db.String(6), unique=True, index=True)  # 6-digit OTP for verbal verification
     
     # Entry/Exit tracking
     exit_time = db.Column(db.DateTime)
@@ -60,6 +61,20 @@ class GatePass(db.Model):
             token = f"{self.id}-{self.student_id}-{secrets.token_hex(16)}-{datetime.now(timezone.utc).isoformat()}"
             self.qr_code = hashlib.sha256(token.encode()).hexdigest()
         return self.qr_code
+    
+    def generate_otp_code(self):
+        """Generate unique 6-digit OTP code for verbal verification"""
+        if not self.otp_code:
+            # Generate random 6-digit number
+            import random
+            while True:
+                otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+                # Check if OTP already exists (very unlikely but be safe)
+                existing = GatePass.query.filter_by(otp_code=otp).first()
+                if not existing:
+                    self.otp_code = otp
+                    break
+        return self.otp_code
 
     @property
     def is_overdue(self):

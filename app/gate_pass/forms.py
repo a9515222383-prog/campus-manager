@@ -33,4 +33,4 @@ class GatePassReviewForm(FlaskForm):
 
 
 class QRScanForm(FlaskForm):
-    qr_code = StringField("QR Code", validators=[DataRequired(), Length(min=64, max=64)])
+    qr_code = StringField("QR Code or OTP", validators=[DataRequired(), Length(min=6, max=64)])

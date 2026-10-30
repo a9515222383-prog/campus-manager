@@ -53,6 +53,7 @@ def review_gate_pass(gate_pass_id, reviewer_id, status, notes=None):
     # Generate QR code if approved
     if status == "approved":
         gate_pass.generate_qr_code()
+        gate_pass.generate_otp_code()
     
     # Log action
     log = GatePassLog(
@@ -71,8 +72,12 @@ def review_gate_pass(gate_pass_id, reviewer_id, status, notes=None):
 
 
 def scan_exit(qr_code, scanner_id):
-    """Record student exit via QR scan"""
-    gate_pass = GatePass.query.filter_by(qr_code=qr_code).first()
+    """Record student exit via QR scan or OTP code"""
+    # Check if it's a 6-digit OTP or full QR code
+    if len(qr_code) == 6 and qr_code.isdigit():
+        gate_pass = GatePass.query.filter_by(otp_code=qr_code).first()
+    else:
+        gate_pass = GatePass.query.filter_by(qr_code=qr_code).first()
     
     if not gate_pass:
         raise ValueError("Invalid QR code")
@@ -104,8 +109,12 @@ def scan_exit(qr_code, scanner_id):
 
 
 def scan_entry(qr_code, scanner_id):
-    """Record student entry via QR scan"""
-    gate_pass = GatePass.query.filter_by(qr_code=qr_code).first()
+    """Record student entry via QR scan or OTP code"""
+    # Check if it's a 6-digit OTP or full QR code
+    if len(qr_code) == 6 and qr_code.isdigit():
+        gate_pass = GatePass.query.filter_by(otp_code=qr_code).first()
+    else:
+        gate_pass = GatePass.query.filter_by(qr_code=qr_code).first()
     
     if not gate_pass:
         raise ValueError("Invalid QR code")

@@ -61,7 +61,7 @@
             <th>Purpose</th>
             <th>Destination</th>
             <th>Departure</th>
-            <th>Expected Return</th>
+            <th>Code</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -72,6 +72,13 @@
             <td><span class="badge bg-info-subtle text-info">{{ gp.purpose.replace('_', ' ').title() }}</span></td>
             <td>{{ gp.destination }}</td>
             <td>{{ gp.departure_date.strftime('%d %b %I:%M %p') }}</td>
+            <td>
+              {% if gp.status in ['approved', 'active'] and gp.otp_code %}
+              <span class="badge bg-success fs-6" style="letter-spacing: 0.1em;">{{ gp.otp_code }}</span>
+              {% else %}
+              <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
             <td>{{ gp.expected_return_date.strftime('%d %b %I:%M %p') }}</td>
             <td>
               {% if gp.status == 'pending' %}
