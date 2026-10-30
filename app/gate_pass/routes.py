@@ -187,7 +187,7 @@ def scan():
 @gate_pass_bp.route("/scan/exit", methods=["POST"])
 @require_permission("gate_pass.scan")
 def scan_exit():
-    """Record exit via QR scan"""
+    """Record exit via QR scan or OTP"""
     form = QRScanForm()
     
     if form.validate_on_submit():
@@ -202,14 +202,22 @@ def scan_exit():
             })
         except ValueError as e:
             return jsonify({"success": False, "message": str(e)}), 400
+        except Exception as e:
+            return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
     
-    return jsonify({"success": False, "message": "Invalid request"}), 400
+    # Return form errors if validation failed
+    errors = []
+    for field, field_errors in form.errors.items():
+        for error in field_errors:
+            errors.append(f"{field}: {error}")
+    
+    return jsonify({"success": False, "message": "Validation error: " + "; ".join(errors) if errors else "Invalid request"}), 400
 
 
 @gate_pass_bp.route("/scan/entry", methods=["POST"])
 @require_permission("gate_pass.scan")
 def scan_entry():
-    """Record entry via QR scan"""
+    """Record entry via QR scan or OTP"""
     form = QRScanForm()
     
     if form.validate_on_submit():
@@ -229,8 +237,16 @@ def scan_entry():
             })
         except ValueError as e:
             return jsonify({"success": False, "message": str(e)}), 400
+        except Exception as e:
+            return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
     
-    return jsonify({"success": False, "message": "Invalid request"}), 400
+    # Return form errors if validation failed
+    errors = []
+    for field, field_errors in form.errors.items():
+        for error in field_errors:
+            errors.append(f"{field}: {error}")
+    
+    return jsonify({"success": False, "message": "Validation error: " + "; ".join(errors) if errors else "Invalid request"}), 400
 
 
 # ============ API Routes ============

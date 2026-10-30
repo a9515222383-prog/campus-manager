@@ -94,12 +94,20 @@ function scanExit() {
       'qr_code': qrCode
     })
   })
-  .then(response => response.json())
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(data => {
+        throw new Error(data.message || 'Server error');
+      });
+    }
+    return response.json();
+  })
   .then(data => {
     showResult(data, 'exit');
   })
   .catch(error => {
-    showResult({success: false, message: 'Network error'}, 'exit');
+    console.error('Scan exit error:', error);
+    showResult({success: false, message: error.message || 'Network error'}, 'exit');
   });
 }
 
@@ -126,12 +134,20 @@ function scanEntry() {
       'qr_code': qrCode
     })
   })
-  .then(response => response.json())
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(data => {
+        throw new Error(data.message || 'Server error');
+      });
+    }
+    return response.json();
+  })
   .then(data => {
     showResult(data, 'entry');
   })
   .catch(error => {
-    showResult({success: false, message: 'Network error'}, 'entry');
+    console.error('Scan entry error:', error);
+    showResult({success: false, message: error.message || 'Network error'}, 'entry');
   });
 }
 
