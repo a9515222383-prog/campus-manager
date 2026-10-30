@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Request Gate Pass{% endblock %}
 
+{% block extra_css %}
+<!-- Flatpickr CSS for date/time picker -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-4">
   <ol class="breadcrumb">
@@ -48,16 +53,22 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">{{ form.departure_date.label }}</label>
-              {{ form.departure_date(class="form-control" + (" is-invalid" if form.departure_date.errors else "")) }}
+              <div class="input-group">
+                {{ form.departure_date(class="form-control datetime-picker" + (" is-invalid" if form.departure_date.errors else ""), id="departure_date", placeholder="Select date & time") }}
+                <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+              </div>
               {% if form.departure_date.errors %}
-                <div class="invalid-feedback">{{ form.departure_date.errors[0] }}</div>
+                <div class="invalid-feedback d-block">{{ form.departure_date.errors[0] }}</div>
               {% endif %}
             </div>
             <div class="col-md-6">
               <label class="form-label">{{ form.expected_return_date.label }}</label>
-              {{ form.expected_return_date(class="form-control" + (" is-invalid" if form.expected_return_date.errors else "")) }}
+              <div class="input-group">
+                {{ form.expected_return_date(class="form-control datetime-picker" + (" is-invalid" if form.expected_return_date.errors else ""), id="expected_return_date", placeholder="Select date & time") }}
+                <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+              </div>
               {% if form.expected_return_date.errors %}
-                <div class="invalid-feedback">{{ form.expected_return_date.errors[0] }}</div>
+                <div class="invalid-feedback d-block">{{ form.expected_return_date.errors[0] }}</div>
               {% endif %}
             </div>
             <div class="col-12">
@@ -80,4 +91,36 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Flatpickr JS for date/time picker -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize departure date picker
+    const departureDate = flatpickr("#departure_date", {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        time_24hr: true,
+        minDate: "today",
+        defaultDate: new Date(),
+        onChange: function(selectedDates) {
+            // Set minimum return date to selected departure date
+            if (selectedDates.length > 0) {
+                returnDate.set('minDate', selectedDates[0]);
+            }
+        }
+    });
+    
+    // Initialize return date picker
+    const returnDate = flatpickr("#expected_return_date", {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        time_24hr: true,
+        minDate: "today",
+        defaultDate: new Date(Date.now() + 86400000) // Tomorrow
+    });
+});
+</script>
 {% endblock %}
