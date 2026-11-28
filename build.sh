@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-# Render build script
-
+# exit on error
 set -o errexit
 
-echo "==> Installing dependencies..."
+# Install dependencies
+pip install --upgrade pip
 pip install -r requirements.txt
 
-echo "==> Initializing database..."
-python init_db.py
+# Create instance directory if it doesn't exist
+mkdir -p instance
 
-echo "==> Seeding database..."
-python scripts/seed.py || echo "Seeding skipped (data may already exist)"
+# Initialize database
+python << END
+from app import create_app, db
+from app.models import *
 
-echo "==> Build completed successfully!"
+app = create_app('production')
+with app.app_context():
+    db.create_all()
+    print('✅ Database tables created successfully!')
+END
+
+echo "✅ Build completed successfully!"
