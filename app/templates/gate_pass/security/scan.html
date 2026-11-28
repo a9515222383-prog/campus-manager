@@ -165,7 +165,16 @@ function showResult(data, type) {
     
     let detailsHTML = '<div class="card-body text-start">';
     detailsHTML += `<div class="mb-2"><strong>Student:</strong> ${data.student}</div>`;
+    
     if (type === 'exit') {
+      // Show OTP prominently for entry
+      if (data.otp_code) {
+        detailsHTML += '<div class="alert alert-success my-3 text-center">';
+        detailsHTML += '<div class="mb-2"><strong>Entry OTP Code:</strong></div>';
+        detailsHTML += `<div style="font-size: 2.5rem; font-weight: bold; letter-spacing: 0.3em; font-family: monospace;">${data.otp_code}</div>`;
+        detailsHTML += '<div class="mt-2 text-muted small">Student should use this code when returning</div>';
+        detailsHTML += '</div>';
+      }
       detailsHTML += `<div class="mb-2"><strong>Destination:</strong> ${data.destination}</div>`;
       detailsHTML += `<div><strong>Expected Return:</strong> ${data.expected_return}</div>`;
     } else {

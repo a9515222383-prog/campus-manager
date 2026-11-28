@@ -26,7 +26,8 @@ class GatePass(db.Model):
     
     # QR Code and OTP
     qr_code = db.Column(db.String(64), unique=True)  # SHA-256 hash
-    otp_code = db.Column(db.String(6), unique=True, index=True)  # 6-digit OTP for verbal verification
+    otp_code = db.Column(db.String(6), unique=True, index=True)  # 6-digit OTP for exit verification
+    entry_otp_code = db.Column(db.String(6), unique=True, index=True, nullable=True)  # 6-digit OTP for entry verification
     
     # Entry/Exit tracking
     exit_time = db.Column(db.DateTime)
@@ -63,7 +64,7 @@ class GatePass(db.Model):
         return self.qr_code
     
     def generate_otp_code(self):
-        """Generate unique 6-digit OTP code for verbal verification"""
+        """Generate unique 6-digit OTP code for exit verification"""
         if not self.otp_code:
             # Generate random 6-digit number
             import random
@@ -75,6 +76,27 @@ class GatePass(db.Model):
                     self.otp_code = otp
                     break
         return self.otp_code
+    
+    def generate_entry_otp_code(self):
+        """Generate unique 6-digit entry OTP code for entry verification"""
+        import random
+        max_attempts = 10
+        
+        for attempt in range(max_attempts):
+            # Generate random 6-digit number
+            otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+            
+            # Ensure different from exit OTP
+            if otp == self.otp_code:
+                continue
+            
+            # Check if OTP already exists
+            existing = GatePass.query.filter_by(entry_otp_code=otp).first()
+            if not existing:
+                self.entry_otp_code = otp
+                return self.entry_otp_code
+        
+        raise ValueError(f"Failed to generate unique entry OTP after {max_attempts} attempts")
 
     @property
     def is_overdue(self):

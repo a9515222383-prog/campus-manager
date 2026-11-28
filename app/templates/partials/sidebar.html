@@ -85,6 +85,12 @@
       </a>
     </li>
     <li class="nav-item">
+      <a class="nav-link text-white-50 sidebar-link {% if request.endpoint == 'students.my_fees' or request.endpoint == 'students.pay_invoice' %}active{% endif %}" 
+         href="{{ url_for('students.my_fees') }}">
+        <i class="bi bi-credit-card me-2"></i> My Fees & Payment
+      </a>
+    </li>
+    <li class="nav-item">
       <a class="nav-link text-white-50 sidebar-link {% if request.endpoint and request.endpoint.startswith('students.room') %}active{% endif %}" 
          href="{{ url_for('students.room_search') }}">
         <i class="bi bi-search me-2"></i> Search Rooms
@@ -100,6 +106,24 @@
       <a class="nav-link text-white-50 sidebar-link {% if request.endpoint and request.endpoint.startswith('gate_pass') %}active{% endif %}" 
          href="{{ url_for('gate_pass.index') }}">
         <i class="bi bi-door-open me-2"></i> Gate Passes
+      </a>
+    </li>
+    {% endif %}
+
+    {% if current_user.has_permission('students.manage') %}
+    <li class="nav-item mt-2">
+      <span class="nav-label text-uppercase text-secondary px-2" style="font-size:10px;letter-spacing:.08em;">Student Management</span>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-white-50 sidebar-link {% if request.endpoint and request.endpoint.startswith('students.manage') and 'fee' not in request.endpoint %}active{% endif %}" 
+         href="{{ url_for('students.manage_students') }}">
+        <i class="bi bi-people me-2"></i> Manage Students
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link text-white-50 sidebar-link {% if request.endpoint == 'students.manage_fees' or request.endpoint == 'students.create_student_invoice' %}active{% endif %}" 
+         href="{{ url_for('students.manage_fees') }}">
+        <i class="bi bi-cash-stack me-2"></i> Manage Student Fees
       </a>
     </li>
     {% endif %}
@@ -126,6 +150,12 @@
         <i class="bi bi-exclamation-triangle me-2"></i> Overdue Passes
       </a>
     </li>
+    <li class="nav-item">
+      <a class="nav-link text-white-50 sidebar-link {% if request.endpoint == 'gate_pass.all_passes' %}active{% endif %}" 
+         href="{{ url_for('gate_pass.all_passes') }}">
+        <i class="bi bi-list-check me-2"></i> Exit/Entry Tracking
+      </a>
+    </li>
     {% endif %}
 
     {% if current_user.has_permission('gate_pass.scan') %}
@@ -138,6 +168,14 @@
         <i class="bi bi-qr-code-scan me-2"></i> Scan QR Code
       </a>
     </li>
+    {% if current_user.has_permission('gate_pass.view_all') %}
+    <li class="nav-item">
+      <a class="nav-link text-white-50 sidebar-link {% if request.endpoint == 'gate_pass.all_passes' %}active{% endif %}" 
+         href="{{ url_for('gate_pass.all_passes') }}">
+        <i class="bi bi-list-check me-2"></i> Exit/Entry Tracking
+      </a>
+    </li>
+    {% endif %}
     {% endif %}
 
     {% if current_user.has_permission('finance.view') %}

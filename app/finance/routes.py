@@ -54,7 +54,7 @@ def invoice_detail(id):
     # Check permission
     if current_user.has_permission("finance.view"):
         pass  # Admin/accountant can view all
-    elif hasattr(current_user, "student_profile") and current_user.student_profile.id == invoice.student_id:
+    elif hasattr(current_user, "student_profile") and current_user.student_profile and current_user.student_profile.id == invoice.student_id:
         pass  # Student can view own invoice
     else:
         abort(403)
@@ -132,9 +132,17 @@ def create_fee_structure_route():
     
     # Populate hostel choices
     hostels = Hostel.query.all()
-    form.hostel_id.choices = [(h.id, h.name) for h in hostels]
+    form.hostel_id.choices = [(0, "-- Select Hostel --")] + [(h.id, h.name) for h in hostels]
+    
+    if not hostels:
+        flash("No hostels found. Please create a hostel first before adding fee structures.", "warning")
+        return redirect(url_for("finance.index"))
     
     if form.validate_on_submit():
+        if form.hostel_id.data == 0:
+            flash("Please select a hostel.", "error")
+            return render_template("finance/fee_structure_form.html", form=form, hostels=hostels)
+        
         fee_structure = create_fee_structure(
             hostel_id=form.hostel_id.data,
             room_type=form.room_type.data,
@@ -148,7 +156,7 @@ def create_fee_structure_route():
         flash("Fee structure created successfully!", "success")
         return redirect(url_for("finance.fee_structure_list"))
     
-    return render_template("finance/fee_structure_form.html", form=form)
+    return render_template("finance/fee_structure_form_simple.html", form=form, hostels=hostels)
 
 
 @finance_bp.route("/my-invoices")

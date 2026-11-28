@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}My Fees - Student{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>My Fees & Payments</h2>
+            <p class="text-muted">View and pay your hostel fees online</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Total Due</p>
+                            <h4 class="mb-0">₹{{ "%.2f"|format(stats.total_due/100) }}</h4>
+                        </div>
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-currency-rupee fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Paid</p>
+                            <h4 class="mb-0 text-success">₹{{ "%.2f"|format(stats.total_paid/100) }}</h4>
+                        </div>
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-check-circle fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Pending Invoices</p>
+                            <h4 class="mb-0 text-warning">{{ stats.pending_count }}</h4>
+                        </div>
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-clock-history fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Overdue</p>
+                            <h4 class="mb-0 text-danger">{{ stats.overdue_count }}</h4>
+                        </div>
+                        <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-exclamation-triangle fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending/Overdue Invoices -->
+    {% if pending_invoices or overdue_invoices %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning bg-opacity-10">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Action Required</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Date</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in overdue_invoices %}
+                                <tr class="table-danger">
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
+                                    <td><span class="text-danger">{{ invoice.due_date.strftime('%Y-%m-%d') }}</span></td>
+                                    <td>₹{{ "%.2f"|format(invoice.balance_due/100) }}</td>
+                                    <td><span class="badge bg-danger">OVERDUE</span></td>
+                                    <td>
+                                        <a href="{{ url_for('students.pay_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-credit-card"></i> Pay Now
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                
+                                {% for invoice in pending_invoices %}
+                                <tr>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ invoice.due_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>₹{{ "%.2f"|format(invoice.balance_due/100) }}</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td>
+                                        <a href="{{ url_for('students.pay_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-credit-card"></i> Pay Online
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- All Invoices -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">All Invoices</h5>
+                </div>
+                <div class="card-body">
+                    {% if all_invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Total Amount</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in all_invoices %}
+                                <tr>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if invoice.line_items %}
+                                            {{ invoice.line_items[0].description }}
+                                            {% if invoice.line_items|length > 1 %}
+                                                <small class="text-muted">(+{{ invoice.line_items|length - 1 }} more)</small>
+                                            {% endif %}
+                                        {% else %}
+                                            Hostel Fees
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(invoice.total_amount/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(invoice.paid_amount/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(invoice.balance_due/100) }}</td>
+                                    <td>
+                                        {% if invoice.status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% elif invoice.status == 'partial' %}
+                                        <span class="badge bg-info">Partial</span>
+                                        {% elif invoice.status == 'overdue' %}
+                                        <span class="badge bg-danger">Overdue</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('finance.invoice_detail', id=invoice.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        {% if invoice.balance_due > 0 %}
+                                        <a href="{{ url_for('students.pay_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-credit-card"></i> Pay
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
+                        <h5 class="mt-3 text-muted">No Invoices Yet</h5>
+                        <p class="text-muted">Your fee invoices will appear here</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

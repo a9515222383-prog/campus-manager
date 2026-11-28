@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+
+{% block title %}UPI Payment{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Back Navigation -->
+            <div class="mb-3">
+                <a href="{{ url_for('students.pay_invoice', invoice_id=invoice.id) }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Payment Methods
+                </a>
+            </div>
+
+            <!-- UPI Payment Card -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-qr-code-scan fs-1 d-block mb-2"></i>
+                        {% if razorpay_enabled %}Pay via Razorpay UPI{% else %}Scan QR Code to Pay via UPI{% endif %}
+                    </h3>
+                </div>
+                
+                <div class="card-body text-center p-5">
+                    {% if razorpay_enabled and payment_link %}
+                    <!-- Razorpay Automatic Payment Mode -->
+                    <div id="razorpay-mode">
+                        <!-- Invoice Info -->
+                        <div class="mb-4">
+                            <p class="text-muted mb-1">Invoice Number</p>
+                            <h5>{{ invoice.invoice_number }}</h5>
+                        </div>
+
+                        <!-- Amount Display -->
+                        <div class="mb-4">
+                            <p class="text-muted mb-1">Amount to Pay</p>
+                            <h2 class="text-success mb-3">
+                                ₹{{ "%.2f"|format(invoice.balance_due/100) }}
+                            </h2>
+                        </div>
+
+                        <!-- Razorpay Payment Button -->
+                        <div class="mb-4">
+                            <a href="{{ payment_link.short_url }}" 
+                               class="btn btn-success btn-lg px-5 mb-3"
+                               target="_blank"
+                               id="razorpay-pay-btn">
+                                <i class="bi bi-upi"></i> Pay with Razorpay UPI
+                            </a>
+                        </div>
+
+                        <!-- Auto-redirect notice -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> Automatic Payment Verification
+                            </h6>
+                            <p class="mb-0">
+                                After completing payment, you'll be <strong>automatically redirected</strong>.<br>
+                                <strong>No need to click any confirmation button!</strong>
+                            </p>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6><i class="bi bi-info-circle"></i> How to Pay:</h6>
+                                <ol class="text-start mb-0 small">
+                                    <li>Click "Pay with Razorpay UPI" button above</li>
+                                    <li>Choose your UPI app or scan QR code</li>
+                                    <li>Complete the payment</li>
+                                    <li>You'll be redirected automatically</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Loading indicator (shows during payment) -->
+                        <div id="payment-checking" style="display: none;" class="alert alert-warning">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Checking payment status...
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <!-- Manual QR Code Mode (Fallback) -->
+                    <div id="manual-qr-mode">
+                        <!-- Invoice Info -->
+                        <div class="mb-4">
+                            <p class="text-muted mb-1">Invoice Number</p>
+                            <h5>{{ invoice.invoice_number }}</h5>
+                        </div>
+
+                        <!-- Amount Display -->
+                        <div class="mb-4">
+                            <p class="text-muted mb-1">Total Balance Due</p>
+                            <h2 class="text-muted mb-3">
+                                ₹{{ "%.2f"|format(invoice.balance_due/100) }}
+                            </h2>
+                            
+                            <p class="text-muted mb-2"><strong>Amount to Pay:</strong></p>
+                            <div class="row justify-content-center">
+                                <div class="col-md-6">
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">₹</span>
+                                        <input type="number" 
+                                               class="form-control form-control-lg text-center" 
+                                               id="paymentAmount" 
+                                               value="{{ "%.2f"|format(invoice.balance_due/100) }}"
+                                               min="1"
+                                               max="{{ invoice.balance_due/100 }}"
+                                               step="0.01"
+                                               onchange="updateAmount()">
+                                    </div>
+                                    <small class="text-muted">
+                                        Enter amount (Min: ₹1, Max: ₹{{ "%.2f"|format(invoice.balance_due/100) }})
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QR Code -->
+                        <div class="bg-white p-4 d-inline-block rounded shadow mb-4" style="border: 2px solid #dee2e6;">
+                            <div id="qrcode"></div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> How to Pay:
+                            </h6>
+                            <ol class="text-start mb-0 small">
+                                <li>Open any UPI app on your phone</li>
+                                <li>Scan this QR code</li>
+                                <li>Verify the amount and details</li>
+                                <li>Complete the payment</li>
+                                <li>Click "I've Paid" button below</li>
+                            </ol>
+                        </div>
+
+                        <!-- UPI ID Display -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <p class="small text-muted mb-2"><strong>Or pay using UPI ID:</strong></p>
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <code class="fs-5">9515222383@ybl</code>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyUpiId()">
+                                        <i class="bi bi-clipboard"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI Apps -->
+                        <div class="mb-4">
+                            <p class="small text-muted mb-2">Supported UPI Apps:</p>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <span class="badge bg-primary fs-6">Google Pay</span>
+                                <span class="badge bg-success fs-6">PhonePe</span>
+                                <span class="badge bg-info fs-6">Paytm</span>
+                                <span class="badge bg-warning fs-6">BHIM</span>
+                                <span class="badge bg-secondary fs-6">Any UPI App</span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Confirmation Form -->
+                        <form method="POST" action="{{ url_for('students.confirm_upi_payment', invoice_id=invoice.id) }}" id="confirmPaymentForm">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="amount" id="hiddenAmount" value="{{ invoice.balance_due/100 }}">
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="bi bi-check-circle"></i> I've Paid - Confirm Payment
+                            </button>
+                        </form>
+
+                        <div class="mt-3">
+                            <a href="{{ url_for('students.my_fees') }}" class="btn btn-link text-muted">
+                                Cancel and go back to My Fees
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-question-circle"></i> Need Help?</h6>
+                    <p class="small mb-0">
+                        <i class="bi bi-telephone"></i> Call: +91-1234567890<br>
+                        <i class="bi bi-envelope"></i> Email: accounts@hostelos.local
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if razorpay_enabled %}
+<!-- Razorpay Mode Scripts -->
+<script>
+// Poll for payment status (for automatic update)
+let pollInterval;
+let pollAttempts = 0;
+const MAX_POLL_ATTEMPTS = 100; // Poll for ~5 minutes (100 * 3 seconds)
+
+function startPolling() {
+    // Show checking indicator after user clicks payment button
+    document.getElementById('razorpay-pay-btn').addEventListener('click', function() {
+        setTimeout(function() {
+            document.getElementById('payment-checking').style.display = 'block';
+            beginPolling();
+        }, 3000); // Wait 3 seconds before starting to poll
+    });
+}
+
+function beginPolling() {
+    pollInterval = setInterval(function() {
+        pollAttempts++;
+        
+        fetch('/students/check-payment-status/{{ invoice.id }}')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Payment status:', data);
+                
+                if (data.paid || data.status === 'paid') {
+                    clearInterval(pollInterval);
+                    document.getElementById('payment-checking').innerHTML = 
+                        '<i class="bi bi-check-circle text-success"></i> Payment received! Redirecting...';
+                    setTimeout(function() {
+                        window.location.href = '/students/payment-success';
+                    }, 1000);
+                }
+                
+                // Stop polling after max attempts
+                if (pollAttempts >= MAX_POLL_ATTEMPTS) {
+                    clearInterval(pollInterval);
+                    document.getElementById('payment-checking').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking payment status:', error);
+            });
+    }, 3000); // Check every 3 seconds
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Razorpay payment page loaded');
+    startPolling();
+});
+</script>
+
+{% else %}
+<!-- Manual QR Code Mode Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+<script>
+// Configuration
+const HOSTEL_UPI_ID = "9515222383@ybl";
+const HOSTEL_NAME = "HostelOS";
+const MAX_AMOUNT = {{ invoice.balance_due/100 }};
+const INVOICE_NUMBER = "{{ invoice.invoice_number }}";
+const STUDENT_NAME = "{{ invoice.student.user.full_name }}";
+
+let currentQRCode = null;
+
+// Get current payment amount
+function getPaymentAmount() {
+    const amountInput = document.getElementById('paymentAmount');
+    return parseFloat(amountInput.value) || MAX_AMOUNT;
+}
+
+// Generate UPI payment string
+function generateUPIString() {
+    const pa = HOSTEL_UPI_ID;
+    const pn = HOSTEL_NAME;
+    const am = getPaymentAmount().toFixed(2);
+    const tn = `Payment for ${INVOICE_NUMBER} by ${STUDENT_NAME}`;
+    
+    return `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&tn=${encodeURIComponent(tn)}&am=${am}&cu=INR`;
+}
+
+// Generate QR Code
+function generateQRCode() {
+    const qrcodeDiv = document.getElementById('qrcode');
+    const upiString = generateUPIString();
+    
+    console.log('UPI String:', upiString);
+    
+    // Clear previous QR code
+    qrcodeDiv.innerHTML = '';
+    currentQRCode = null;
+    
+    if (typeof QRCode === 'undefined') {
+        qrcodeDiv.innerHTML = '<p class="text-danger">QR library loading...</p>';
+        setTimeout(generateQRCode, 1000);
+        return;
+    }
+    
+    try {
+        currentQRCode = new QRCode(qrcodeDiv, {
+            text: upiString,
+            width: 256,
+            height: 256,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        console.log('✓ QR Code generated for amount: ₹' + getPaymentAmount());
+    } catch (error) {
+        console.error('QR Code generation error:', error);
+        qrcodeDiv.innerHTML = '<p class="text-danger">Failed to generate QR code</p>';
+    }
+}
+
+// Update amount and regenerate QR
+function updateAmount() {
+    const amountInput = document.getElementById('paymentAmount');
+    let amount = parseFloat(amountInput.value);
+    
+    // Validate amount
+    if (isNaN(amount) || amount < 1) {
+        amount = 1;
+        amountInput.value = amount.toFixed(2);
+    } else if (amount > MAX_AMOUNT) {
+        amount = MAX_AMOUNT;
+        amountInput.value = amount.toFixed(2);
+    }
+    
+    // Update hidden form field
+    document.getElementById('hiddenAmount').value = amount;
+    
+    // Regenerate QR code with new amount
+    console.log('Amount changed to: ₹' + amount);
+    generateQRCode();
+}
+
+// Copy UPI ID to clipboard
+function copyUpiId() {
+    const upiId = HOSTEL_UPI_ID;
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(upiId).then(() => {
+            alert('✓ UPI ID copied: ' + upiId);
+        }).catch(err => {
+            fallbackCopy(upiId);
+        });
+    } else {
+        fallbackCopy(upiId);
+    }
+}
+
+// Fallback copy method
+function fallbackCopy(text) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        alert('✓ UPI ID copied: ' + text);
+    } catch (err) {
+        alert('UPI ID: ' + text + '\n(Please copy manually)');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+// Form submission handler
+document.getElementById('confirmPaymentForm').addEventListener('submit', function(e) {
+    const amount = getPaymentAmount();
+    
+    // Validate amount
+    if (amount < 1 || amount > MAX_AMOUNT) {
+        e.preventDefault();
+        alert('Please enter a valid amount between ₹1 and ₹' + MAX_AMOUNT.toFixed(2));
+        return false;
+    }
+    
+    const confirmed = confirm(
+        '✓ Payment Confirmation\n\n' +
+        'Amount Paid: ₹' + amount.toFixed(2) + '\n' +
+        'Invoice: ' + INVOICE_NUMBER + '\n' +
+        'Balance Due: ₹' + MAX_AMOUNT.toFixed(2) + '\n\n' +
+        'Have you completed the UPI payment?\n\n' +
+        'Click OK only if payment is successful.'
+    );
+    
+    if (!confirmed) {
+        e.preventDefault();
+        return false;
+    }
+    
+    // Show loading
+    const btn = this.querySelector('button[type="submit"]');
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying Payment...';
+    btn.disabled = true;
+});
+
+// Generate QR code on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('UPI Payment page loaded (Manual QR mode)');
+    console.log('Max amount: ₹' + MAX_AMOUNT);
+    
+    // Wait a bit for library to load
+    setTimeout(generateQRCode, 500);
+});
+</script>
+{% endif %}
+
+<style>
+/* Card hover effect */
+.card {
+    transition: transform 0.2s ease;
+}
+
+/* QR code container */
+#qrcode {
+    display: inline-block;
+    min-width: 256px;
+    min-height: 256px;
+}
+
+/* Loading animation for QR placeholder */
+#qrcode:empty::after {
+    content: "Generating QR Code...";
+    display: block;
+    padding: 100px 20px;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    #qrcode {
+        min-width: 200px;
+        min-height: 200px;
+    }
+    
+    .display-3 {
+        font-size: 3rem;
+    }
+}
+</style>
+{% endblock %}

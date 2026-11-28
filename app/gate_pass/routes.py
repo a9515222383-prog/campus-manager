@@ -175,6 +175,18 @@ def overdue():
     return render_template("gate_pass/admin/overdue.html", gate_passes=gate_passes)
 
 
+@gate_pass_bp.route("/all")
+@require_permission("gate_pass.view_all")
+def all_passes():
+    """View all gate passes with exit/entry tracking"""
+    # Get all gate passes except pending/rejected
+    gate_passes = GatePass.query.filter(
+        GatePass.status.in_(['approved', 'active', 'overdue', 'completed'])
+    ).order_by(GatePass.created_at.desc()).limit(100).all()
+    
+    return render_template("gate_pass/admin/all_passes.html", gate_passes=gate_passes)
+
+
 # ============ Security Routes (QR Scanning) ============
 
 @gate_pass_bp.route("/scan")
@@ -198,7 +210,8 @@ def scan_exit():
                 "message": "Exit recorded successfully",
                 "student": gate_pass.student.user.full_name,
                 "destination": gate_pass.destination,
-                "expected_return": gate_pass.expected_return_date.strftime("%d %b %Y %I:%M %p")
+                "expected_return": gate_pass.expected_return_date.strftime("%d %b %Y %I:%M %p"),
+                "otp_code": gate_pass.otp_code or ""  # Add OTP code for entry
             })
         except ValueError as e:
             return jsonify({"success": False, "message": str(e)}), 400
@@ -224,8 +237,17 @@ def scan_entry():
         try:
             gate_pass = services.scan_entry(form.qr_code.data, current_user.id)
             
-            # Check if overdue
-            was_overdue = gate_pass.entry_time > gate_pass.expected_return_date.replace(tzinfo=timezone.utc)
+            # Check if overdue (ensure both datetimes are timezone-aware)
+            entry_time = gate_pass.entry_time
+            expected_return = gate_pass.expected_return_date
+            
+            # Ensure both have timezone info for comparison
+            if entry_time.tzinfo is None:
+                entry_time = entry_time.replace(tzinfo=timezone.utc)
+            if expected_return.tzinfo is None:
+                expected_return = expected_return.replace(tzinfo=timezone.utc)
+            
+            was_overdue = entry_time > expected_return
             
             return jsonify({
                 "success": True,
@@ -275,3 +297,26 @@ def api_history():
             "created_at": gp.created_at.isoformat()
         } for gp in gate_passes]
     })
+
+
+@gate_pass_bp.route("/<int:pass_id>/generate-entry-otp", methods=["POST"])
+@require_permission("gate_pass.apply")
+def generate_entry_otp(pass_id):
+    """Generate entry OTP when student clicks 'I'm at Gate' button"""
+    profile = StudentProfile.query.filter_by(user_id=current_user.id).first()
+    
+    if not profile:
+        return jsonify({"success": False, "message": "Profile not found"}), 404
+    
+    try:
+        gate_pass = services.generate_entry_otp(pass_id, profile.id)
+        
+        return jsonify({
+            "success": True,
+            "message": "Entry OTP generated successfully",
+            "entry_otp_code": gate_pass.entry_otp_code
+        })
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500

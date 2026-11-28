@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}All Gate Passes - Tracking{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Gate Pass Tracking</h2>
+  <div>
+    <a href="{{ url_for('gate_pass.pending') }}" class="btn btn-outline-warning">
+      <i class="bi bi-clock-history"></i> Pending
+    </a>
+    <a href="{{ url_for('gate_pass.active') }}" class="btn btn-outline-primary">
+      <i class="bi bi-door-open"></i> Active
+    </a>
+    <a href="{{ url_for('gate_pass.overdue') }}" class="btn btn-outline-danger">
+      <i class="bi bi-exclamation-triangle"></i> Overdue
+    </a>
+  </div>
+</div>
+
+{% if gate_passes %}
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">All Gate Passes (Recent 100)</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Student</th>
+            <th>Purpose</th>
+            <th>Destination</th>
+            <th>Expected Return</th>
+            <th>Exit Time</th>
+            <th>Entry Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gp in gate_passes %}
+          <tr class="{% if gp.status == 'overdue' %}table-danger{% elif gp.status == 'active' %}table-warning{% elif gp.status == 'completed' %}table-success{% endif %}">
+            <td><strong>#{{ gp.id }}</strong></td>
+            <td>
+              <div class="fw-semibold">{{ gp.student.user.full_name }}</div>
+              <small class="text-muted">{{ gp.student.roll_number }}</small>
+            </td>
+            <td>
+              <span class="badge bg-info-subtle text-info">
+                {{ gp.purpose.replace('_', ' ').title() }}
+              </span>
+            </td>
+            <td>{{ gp.destination }}</td>
+            <td>
+              <div>{{ gp.expected_return_date.strftime('%d %b %I:%M %p') }}</div>
+            </td>
+            <td>
+              {% if gp.exit_time %}
+              <div class="text-success">
+                <i class="bi bi-box-arrow-right"></i>
+                {{ gp.exit_time.strftime('%d %b %I:%M %p') }}
+              </div>
+              <small class="text-muted">by {{ gp.exit_scanner.full_name if gp.exit_scanner else 'Unknown' }}</small>
+              {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if gp.entry_time %}
+              <div class="text-primary">
+                <i class="bi bi-box-arrow-in-left"></i>
+                {{ gp.entry_time.strftime('%d %b %I:%M %p') }}
+              </div>
+              <small class="text-muted">by {{ gp.entry_scanner.full_name if gp.entry_scanner else 'Unknown' }}</small>
+              {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if gp.status == 'approved' %}
+              <span class="badge bg-success">Approved</span>
+              {% elif gp.status == 'active' %}
+              <span class="badge bg-primary">Active (Out)</span>
+              {% elif gp.status == 'completed' %}
+              <span class="badge bg-secondary">Completed</span>
+              {% elif gp.status == 'overdue' %}
+              <span class="badge bg-danger">Overdue</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer text-muted">
+    <small>
+      <i class="bi bi-info-circle"></i> 
+      Showing recent 100 gate passes. 
+      <span class="text-success">Green row</span> = Completed, 
+      <span class="text-warning">Yellow row</span> = Active (student out),
+      <span class="text-danger">Red row</span> = Overdue
+    </small>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p>No gate passes found.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

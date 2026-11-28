@@ -53,12 +53,20 @@
             <div class="text-muted small">Expected Return Date & Time</div>
             <div class="fw-semibold">{{ gate_pass.expected_return_date.strftime('%d %b %Y, %I:%M %p') }}</div>
           </div>
-          {% if gate_pass.emergency_contact %}
-          <div class="col-md-6">
+          <div class="col-12">
             <div class="text-muted small">Emergency Contact</div>
-            <div class="fw-semibold">{{ gate_pass.emergency_contact }}</div>
+            <div class="fw-semibold">
+              {% if gate_pass.student.parent_phone %}
+              <div><i class="bi bi-telephone-fill text-primary me-2"></i>{{ gate_pass.student.parent_phone }} <span class="badge bg-primary-subtle text-primary">Parent</span></div>
+              {% endif %}
+              {% if gate_pass.emergency_contact %}
+              <div class="mt-1"><i class="bi bi-telephone-fill text-success me-2"></i>{{ gate_pass.emergency_contact }}</div>
+              {% endif %}
+              {% if not gate_pass.student.parent_phone and not gate_pass.emergency_contact %}
+              <span class="text-muted">No emergency contact provided</span>
+              {% endif %}
+            </div>
           </div>
-          {% endif %}
           {% if gate_pass.remarks %}
           <div class="col-12">
             <div class="text-muted small">Remarks</div>
@@ -136,14 +144,47 @@
     {% if gate_pass.status in ['approved', 'active'] and gate_pass.qr_code %}
     <div class="card mb-4 border-success">
       <div class="card-header bg-success text-white">
-        <h6 class="mb-0"><i class="bi bi-check-circle me-2"></i>Approved - Gate Pass Ready</h6>
+        <h6 class="mb-0"><i class="bi bi-check-circle me-2"></i>
+          {% if gate_pass.status == 'approved' %}Approved - Gate Pass Ready{% else %}Active - You've Exited{% endif %}
+        </h6>
       </div>
       <div class="card-body text-center">
+        {% if gate_pass.status == 'approved' %}
+        {# Show exit OTP for approved passes #}
         <div class="alert alert-success mb-3">
-          <div class="mb-2"><strong>6-Digit Code</strong></div>
+          <div class="mb-2"><strong>Exit Code</strong></div>
           <h1 class="display-3 fw-bold text-success mb-0" style="letter-spacing: 0.2em;">{{ gate_pass.otp_code }}</h1>
-          <small class="text-muted">Say this code at the gate</small>
+          <small class="text-muted">Say this code at the gate to exit</small>
         </div>
+        {% elif gate_pass.status == 'active' %}
+        {# Show I'm at Gate button or entry OTP for active passes #}
+        <div id="entry-otp-section">
+          {% if gate_pass.entry_otp_code %}
+          {# Entry OTP already generated #}
+          <div class="alert alert-success mb-3">
+            <div class="mb-2"><strong>Entry Code</strong></div>
+            <h1 class="display-3 fw-bold text-success mb-0" style="letter-spacing: 0.2em;">{{ gate_pass.entry_otp_code }}</h1>
+            <small class="text-muted">Say this code at the gate to enter</small>
+          </div>
+          {% else %}
+          {# Show I'm at Gate button #}
+          <div class="alert alert-info mb-3">
+            <i class="bi bi-info-circle fs-1 mb-2"></i>
+            <p class="mb-3">When you're back at the hostel gate, click below to generate your entry code:</p>
+            <button id="generate-entry-otp-btn" class="btn btn-success btn-lg">
+              <i class="bi bi-key-fill me-2"></i>I'm at Gate
+            </button>
+            <div id="entry-otp-loading" class="d-none mt-3">
+              <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Generating...</span>
+              </div>
+              <p class="mt-2 text-muted">Generating your entry code...</p>
+            </div>
+            <div id="entry-otp-error" class="alert alert-danger mt-3 d-none"></div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
         
         <div class="border-top pt-3">
           <p class="text-muted small mb-2">Or scan QR code:</p>
@@ -179,7 +220,7 @@
 {% endblock %}
 
 {% block scripts %}
-{% if gate_pass.status == 'approved' and gate_pass.qr_code %}
+{% if gate_pass.status in ['approved', 'active'] and gate_pass.qr_code %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 new QRCode(document.getElementById("qrcode"), {
@@ -187,6 +228,60 @@ new QRCode(document.getElementById("qrcode"), {
   width: 200,
   height: 200
 });
+
+// Handle "I'm at Gate" button click
+{% if gate_pass.status == 'active' and not gate_pass.entry_otp_code %}
+document.getElementById('generate-entry-otp-btn').addEventListener('click', function() {
+  const btn = this;
+  const loading = document.getElementById('entry-otp-loading');
+  const errorDiv = document.getElementById('entry-otp-error');
+  
+  // Show loading state
+  btn.classList.add('d-none');
+  loading.classList.remove('d-none');
+  errorDiv.classList.add('d-none');
+  
+  // Make API request
+  fetch('{{ url_for("gate_pass.generate_entry_otp", pass_id=gate_pass.id) }}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token() }}'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      // Replace the button with the entry OTP display
+      document.getElementById('entry-otp-section').innerHTML = `
+        <div class="alert alert-success mb-3 animate__animated animate__fadeIn">
+          <div class="mb-2"><strong>Entry Code</strong></div>
+          <h1 class="display-3 fw-bold text-success mb-0" style="letter-spacing: 0.2em;">${data.entry_otp_code}</h1>
+          <small class="text-muted">Say this code at the gate to enter</small>
+          <div class="mt-3">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <small class="text-success d-block">Code sent to your phone!</small>
+          </div>
+        </div>
+      `;
+    } else {
+      // Show error
+      loading.classList.add('d-none');
+      btn.classList.remove('d-none');
+      errorDiv.textContent = data.message || 'Failed to generate entry code. Please try again.';
+      errorDiv.classList.remove('d-none');
+    }
+  })
+  .catch(error => {
+    // Show error
+    loading.classList.add('d-none');
+    btn.classList.remove('d-none');
+    errorDiv.textContent = 'Network error. Please check your connection and try again.';
+    errorDiv.classList.remove('d-none');
+    console.error('Error:', error);
+  });
+});
+{% endif %}
 </script>
 {% endif %}
 {% endblock %}

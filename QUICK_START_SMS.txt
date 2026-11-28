@@ -1,0 +1,110 @@
+╔════════════════════════════════════════════════════════════════╗
+║          SMS PARENT NOTIFICATIONS - QUICK START                ║
+╚════════════════════════════════════════════════════════════════╝
+
+📱 WHAT IT DOES
+───────────────
+• Sends SMS to parents when student exits hostel
+• Sends SMS to parents when student returns
+• Automatic - no manual intervention needed
+
+
+📋 WHAT YOU NEED
+────────────────
+1. Parent phone numbers in student profiles
+2. Twilio account (free trial: $15 credit)
+3. 5 minutes to setup
+
+
+🚀 SETUP IN 3 STEPS
+───────────────────
+
+STEP 1: Get Twilio Account
+  → Go to: twilio.com/try-twilio
+  → Sign up (free)
+  → Get $15 credit (≈500 SMS)
+
+STEP 2: Get Credentials
+  → Login to console.twilio.com
+  → Copy: Account SID (starts with AC...)
+  → Copy: Auth Token (click to reveal)
+  → Buy a phone number with SMS
+
+STEP 3: Configure on Render
+  → Render Dashboard → Your Service → Environment
+  → Add variables:
+     SMS_ENABLED=true
+     SMS_PROVIDER=twilio
+     TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxx
+     TWILIO_AUTH_TOKEN=your_token
+     TWILIO_PHONE_NUMBER=+1234567890
+  → Save Changes → Auto-deploys
+
+
+✅ THAT'S IT!
+─────────────
+Parents now receive SMS on exit/entry automatically.
+
+
+💰 COST
+───────
+India: ₹0.40 per SMS
+500 students × 2 exits/week = 2000 SMS/week = 8000 SMS/month
+Monthly cost: ≈ ₹3,200 ($40)
+Free trial gives 500 SMS to test
+
+
+🧪 TEST WITHOUT SMS
+───────────────────
+Want to test first without sending real SMS?
+Set: SMS_ENABLED=false
+System logs messages instead of sending.
+
+
+📱 SMS EXAMPLES
+───────────────
+
+Exit:
+  "HostelOS Alert: Your ward John Doe has exited the hostel
+   at 30-Oct-2026 02:30 PM. Destination: Home.
+   This is an automated notification."
+
+Entry:
+  "HostelOS Alert: Your ward John Doe has returned safely
+   to the hostel at 30-Oct-2026 06:45 PM.
+   This is an automated notification."
+
+
+🔍 VERIFY WORKING
+─────────────────
+1. Check Render logs: "Twilio SMS service initialized" ✅
+2. Test gate pass: Create → Approve → Exit → Entry
+3. Check parent's phone for 2 SMS
+
+
+❌ TROUBLESHOOTING
+──────────────────
+No SMS received?
+  → Check parent phone in student profile
+  → Verify SMS_ENABLED=true on Render
+  → Check Twilio credentials are correct
+  → Trial account? Verify number in Twilio console
+
+SMS working but calendar not opening?
+  → Hard refresh browser (Ctrl+Shift+R)
+  → Already fixed in latest code!
+
+
+📚 MORE INFO
+────────────
+Complete guide: SMS_SETUP_GUIDE.md
+Recent changes: RECENT_CHANGES.md
+Deploy checklist: DEPLOYMENT_CHECKLIST.md
+
+
+═══════════════════════════════════════════════════════════════
+
+Ready to deploy? Run:
+  git add . && git commit -m "Add SMS notifications" && git push
+
+═══════════════════════════════════════════════════════════════

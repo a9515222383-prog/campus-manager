@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Structures - Finance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Fee Structures</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('finance.index') }}">Finance</a></li>
+                        <li class="breadcrumb-item active">Fee Structures</li>
+                    </ol>
+                </nav>
+            </div>
+            {% if current_user.has_permission('finance.manage') %}
+            <div>
+                <a href="{{ url_for('finance.create_fee_structure_route') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> New Fee Structure
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if fee_structures %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hostel</th>
+                                    <th>Room Type</th>
+                                    <th>Monthly Rent</th>
+                                    <th>Security Deposit</th>
+                                    <th>Admission Fee</th>
+                                    <th>Maintenance</th>
+                                    <th>Effective From</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fs in fee_structures %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ fs.hostel.name }}</strong><br>
+                                        <small class="text-muted">{{ fs.hostel.code }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if fs.room_type == 'standard' %}bg-secondary
+                                            {% elif fs.room_type == 'deluxe' %}bg-primary
+                                            {% elif fs.room_type == 'suite' %}bg-success
+                                            {% else %}bg-info{% endif %}">
+                                            {{ fs.room_type|title }}
+                                        </span>
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(fs.monthly_rent/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(fs.security_deposit/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(fs.admission_fee/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(fs.maintenance_fee/100) }}</td>
+                                    <td>{{ fs.effective_from.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if fs.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-cash-stack" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h4 class="mt-3">No Fee Structures Found</h4>
+                    <p class="text-muted">Create your first fee structure to get started</p>
+                    {% if current_user.has_permission('finance.manage') %}
+                    <a href="{{ url_for('finance.create_fee_structure_route') }}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-circle"></i> Create Fee Structure
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -60,3 +60,16 @@ class TransferReviewForm(FlaskForm):
                         choices=[("approved", "Approve"), ("rejected", "Reject")],
                         validators=[DataRequired()])
     review_notes = TextAreaField("Review Notes", validators=[Optional(), Length(max=500)])
+
+
+
+class OnlinePaymentForm(FlaskForm):
+    """Form for students to make online fee payments."""
+    amount = IntegerField("Amount to Pay (₹)", validators=[DataRequired(), NumberRange(min=1)])
+    payment_method = SelectField("Payment Method", choices=[
+        ("upi", "UPI (Google Pay, PhonePe, Paytm)"),
+        ("card", "Credit/Debit Card"),
+        ("netbanking", "Net Banking"),
+        ("cash", "Pay at Office")
+    ], validators=[DataRequired()])
+    notes = TextAreaField("Notes (Optional)", validators=[Optional(), Length(max=500)])

@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Student Profile - {{ profile.user.full_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students.manage_students') }}">Manage Students</a></li>
+    <li class="breadcrumb-item active">{{ profile.user.full_name }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-8">
+    <!-- Basic Information -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Student Information</h5>
+        <div>
+          {% if profile.user.is_active %}
+          <span class="badge bg-success">Active</span>
+          {% else %}
+          <span class="badge bg-secondary">Inactive</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Full Name</div>
+            <div class="fw-semibold">{{ profile.user.full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Roll Number</div>
+            <div class="fw-semibold">{{ profile.roll_number or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Email</div>
+            <div>{{ profile.user.email }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Phone</div>
+            <div>{{ profile.user.phone or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Department</div>
+            <div>{{ profile.department or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Course & Year</div>
+            <div>{{ profile.course or 'N/A' }} - Year {{ profile.year or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Date of Birth</div>
+            <div>{{ profile.date_of_birth.strftime('%d %b %Y') if profile.date_of_birth else 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Blood Group</div>
+            <div>{{ profile.blood_group or 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent/Guardian Information -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-people me-2"></i>Parent/Guardian Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Parent Name</div>
+            <div>{{ profile.parent_name or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Parent Phone</div>
+            <div>{{ profile.parent_phone or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Parent Email</div>
+            <div>{{ profile.parent_email or 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-telephone-fill me-2"></i>Emergency Contact</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small">Contact Name</div>
+            <div>{{ profile.emergency_contact_name or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Relation</div>
+            <div>{{ profile.emergency_contact_relation or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">Contact Phone</div>
+            <div>{{ profile.emergency_contact_phone or 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Information -->
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Additional Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="text-muted small">Permanent Address</div>
+            <div>{{ profile.permanent_address or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">ID Proof Type</div>
+            <div>{{ profile.id_proof_type or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small">ID Proof Number</div>
+            <div>{{ profile.id_proof_number or 'N/A' }}</div>
+          </div>
+          {% if profile.medical_conditions %}
+          <div class="col-12">
+            <div class="text-muted small">Medical Conditions</div>
+            <div>{{ profile.medical_conditions }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Quick Actions -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0">Quick Actions</h6>
+      </div>
+      <div class="card-body d-grid gap-2">
+        <a href="{{ url_for('students.manage_edit', student_id=profile.id) }}" class="btn btn-warning">
+          <i class="bi bi-pencil me-1"></i> Edit Profile
+        </a>
+        <button type="button" class="btn btn-danger" 
+                onclick="confirmDelete({{ profile.id }}, '{{ profile.user.full_name }}')">
+          <i class="bi bi-trash me-1"></i> Delete Student
+        </button>
+        <a href="{{ url_for('students.manage_students') }}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Back to List
+        </a>
+      </div>
+    </div>
+
+    <!-- Room Allocation -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-house-door me-2"></i>Room Allocation</h6>
+      </div>
+      <div class="card-body">
+        {% if current_allocation %}
+        <div class="alert alert-success mb-0">
+          <div class="fw-semibold mb-2">Currently Allocated</div>
+          <div class="small">
+            <div><strong>Room:</strong> {{ current_allocation.bed.room.room_number }}</div>
+            <div><strong>Bed:</strong> {{ current_allocation.bed.bed_number }}</div>
+            <div><strong>Building:</strong> {{ current_allocation.bed.room.floor.building.name }}</div>
+            <div><strong>Since:</strong> {{ current_allocation.start_date.strftime('%d %b %Y') }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-muted text-center py-3">
+          <i class="bi bi-house-x fs-3 mb-2"></i>
+          <div>No room allocation</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Gate Passes -->
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-door-open me-2"></i>Recent Gate Passes</h6>
+      </div>
+      <div class="card-body">
+        {% if gate_passes %}
+        <div class="list-group list-group-flush">
+          {% for gp in gate_passes %}
+          <div class="list-group-item px-0">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="small">
+                <div class="fw-semibold">{{ gp.destination }}</div>
+                <div class="text-muted">{{ gp.departure_date.strftime('%d %b %Y') }}</div>
+              </div>
+              <span class="badge bg-{{ 'success' if gp.status == 'completed' else 'primary' if gp.status == 'active' else 'warning' }}">
+                {{ gp.status }}
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted text-center py-3">
+          <i class="bi bi-inbox fs-3 mb-2"></i>
+          <div>No gate passes</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Form (Hidden) -->
+<form id="delete-form" method="post" style="display:none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(studentId, studentName) {
+  if (confirm(`Are you sure you want to delete ${studentName}?\n\nThis will permanently delete:\n- Student profile\n- User account\n- All related data\n\nThis action cannot be undone!`)) {
+    const form = document.getElementById('delete-form');
+    form.action = `/students/manage/${studentId}/delete`;
+    form.submit();
+  }
+}
+</script>
+{% endblock %}

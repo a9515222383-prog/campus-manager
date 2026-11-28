@@ -1,7 +1,11 @@
 from app.extensions import db
 from app.models.gate_pass import GatePass, GatePassLog
 from app.models.audit import AuditLog
+from app.services.sms_service import sms_service
 from datetime import datetime, timezone
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def create_gate_pass(student_id, form_data, creator_id):
@@ -105,40 +109,82 @@ def scan_exit(qr_code, scanner_id):
     AuditLog.log_action("gate_pass", "exit", gate_pass.id, scanner_id)
     
     db.session.commit()
+    
+    # Send SMS notification to parent
+    try:
+        if gate_pass.student and gate_pass.student.parent_phone:
+            exit_time_str = gate_pass.exit_time.strftime("%d-%b-%Y %I:%M %p")
+            sms_service.send_gate_pass_exit_notification(
+                student_name=gate_pass.student.user.full_name,
+                parent_phone=gate_pass.student.parent_phone,
+                destination=gate_pass.destination,
+                exit_time=exit_time_str
+            )
+            logger.info(f"Exit SMS sent for gate pass {gate_pass.id}")
+    except Exception as e:
+        # Log error but don't fail the exit process
+        logger.error(f"Failed to send exit SMS for gate pass {gate_pass.id}: {e}")
+    
     return gate_pass
 
 
 def scan_entry(qr_code, scanner_id):
     """Record student entry via QR scan or OTP code"""
+    gate_pass = None
+    
     # Check if it's a 6-digit OTP or full QR code
     if len(qr_code) == 6 and qr_code.isdigit():
-        gate_pass = GatePass.query.filter_by(otp_code=qr_code).first()
+        # Try entry OTP first (secure method)
+        gate_pass = GatePass.query.filter_by(entry_otp_code=qr_code).first()
+        
+        # Backward compatibility: fallback to exit OTP if entry OTP is NULL
+        if not gate_pass:
+            gate_pass_fallback = GatePass.query.filter_by(otp_code=qr_code).first()
+            if gate_pass_fallback:
+                # Check if entry OTP exists - if it does, deny access with exit OTP
+                if gate_pass_fallback.entry_otp_code is not None:
+                    logger.warning(f"Attempted entry with exit OTP for gate pass {gate_pass_fallback.id}")
+                    raise ValueError("Invalid entry code. Please use your entry OTP.")
+                else:
+                    # Old gate pass without entry OTP - allow for backward compatibility
+                    logger.warning(f"Backward compatibility: Gate pass {gate_pass_fallback.id} entered using exit OTP")
+                    gate_pass = gate_pass_fallback
+            else:
+                # No gate pass found with this OTP at all
+                raise ValueError("Invalid OTP code. Please check the code and try again.")
     else:
+        # QR code entry
         gate_pass = GatePass.query.filter_by(qr_code=qr_code).first()
     
     if not gate_pass:
-        raise ValueError("Invalid QR code")
+        raise ValueError("Invalid QR code or OTP")
     
     if gate_pass.status not in ["active", "overdue"]:
-        raise ValueError("Gate pass is not active")
+        raise ValueError(f"Gate pass is {gate_pass.status}, not active. Student must exit first.")
     
     if not gate_pass.exit_time:
-        raise ValueError("No exit record found")
+        raise ValueError("Student has not exited yet")
     
     if gate_pass.entry_time:
-        raise ValueError("Entry already recorded")
+        raise ValueError("Entry already recorded for this gate pass")
+    
+    # Check if late return
+    was_overdue = gate_pass.status == "overdue"
     
     gate_pass.status = "completed"
     gate_pass.entry_time = datetime.now(timezone.utc)
     gate_pass.actual_return_date = datetime.now(timezone.utc)
     gate_pass.entry_scanned_by = scanner_id
     
+    # Invalidate entry OTP (one-time use)
+    gate_pass.entry_otp_code = None
+    
     # Log action
     log = GatePassLog(
         gate_pass_id=gate_pass.id,
         action="entry",
         performed_by=scanner_id,
-        notes="Student entered hostel"
+        notes="Student entered hostel" + (" (late return)" if was_overdue else "")
     )
     db.session.add(log)
     
@@ -146,6 +192,23 @@ def scan_entry(qr_code, scanner_id):
     AuditLog.log_action("gate_pass", "entry", gate_pass.id, scanner_id)
     
     db.session.commit()
+    
+    # Send SMS notification to parent
+    try:
+        if gate_pass.student and gate_pass.student.parent_phone:
+            entry_time_str = gate_pass.entry_time.strftime("%d-%b-%Y %I:%M %p")
+            status = "late" if was_overdue else "on-time"
+            sms_service.send_gate_pass_entry_notification(
+                student_name=gate_pass.student.user.full_name,
+                parent_phone=gate_pass.student.parent_phone,
+                entry_time=entry_time_str,
+                status=status
+            )
+            logger.info(f"Entry SMS sent for gate pass {gate_pass.id}")
+    except Exception as e:
+        # Log error but don't fail the entry process
+        logger.error(f"Failed to send entry SMS for gate pass {gate_pass.id}: {e}")
+    
     return gate_pass
 
 
@@ -260,3 +323,66 @@ def get_overdue_gate_passes():
     return GatePass.query.filter_by(status="overdue").order_by(
         GatePass.expected_return_date
     ).all()
+
+
+def generate_entry_otp(gate_pass_id, student_id):
+    """Generate entry OTP for a gate pass when student clicks 'I'm at Gate'"""
+    gate_pass = GatePass.query.get(gate_pass_id)
+    
+    if not gate_pass:
+        raise ValueError("Gate pass not found")
+    
+    # Security: Verify the gate pass belongs to the student
+    if gate_pass.student_id != student_id:
+        logger.warning(f"Unauthorized entry OTP generation attempt by student {student_id} for gate pass {gate_pass_id}")
+        raise ValueError("Unauthorized access")
+    
+    # Only allow for active passes (student has exited)
+    if gate_pass.status not in ["active", "overdue"]:
+        raise ValueError("Entry OTP can only be generated for active gate passes")
+    
+    # Check if already generated
+    if gate_pass.entry_otp_code is not None:
+        raise ValueError("Entry OTP already generated")
+    
+    try:
+        # Generate the entry OTP
+        gate_pass.generate_entry_otp_code()
+        
+        # Log the generation event
+        log = GatePassLog(
+            gate_pass_id=gate_pass.id,
+            action="entry",
+            performed_by=None,
+            notes="Entry OTP generated by student"
+        )
+        db.session.add(log)
+        
+        # Audit
+        AuditLog.log_action("gate_pass", "generate_entry_otp", gate_pass.id, student_id)
+        
+        db.session.commit()
+        
+        # Send OTP to student's phone
+        try:
+            if gate_pass.student and gate_pass.student.parent_phone:
+                sms_service.send_entry_otp(
+                    student_name=gate_pass.student.user.full_name,
+                    phone=gate_pass.student.parent_phone,
+                    entry_otp=gate_pass.entry_otp_code
+                )
+                logger.info(f"Entry OTP SMS sent for gate pass {gate_pass.id}")
+        except Exception as e:
+            # Log error but don't fail the generation
+            logger.error(f"Failed to send entry OTP SMS for gate pass {gate_pass.id}: {e}")
+        
+        return gate_pass
+        
+    except ValueError as e:
+        db.session.rollback()
+        logger.error(f"Failed to generate entry OTP for gate pass {gate_pass_id}: {e}")
+        raise
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Unexpected error generating entry OTP for gate pass {gate_pass_id}: {e}")
+        raise ValueError("Failed to generate entry OTP. Please try again.")

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="mb-0">Manage Students</h2>
+  <a href="{{ url_for('students.manage_create') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> Add New Student
+  </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-people-fill fs-1 text-primary mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.total }}</div>
+        <div class="text-muted small">Total Students</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-person-check-fill fs-1 text-success mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.active }}</div>
+        <div class="text-muted small">Active Students</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="bi bi-house-check-fill fs-1 text-info mb-2"></i>
+        <div class="fw-bold fs-4">{{ stats.with_allocation }}</div>
+        <div class="text-muted small">With Room Allocation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('students.manage_students') }}" class="row g-3">
+      <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Search by name, roll number, email..." value="{{ search }}">
+      </div>
+      <div class="col-md-3">
+        <select name="department" class="form-select">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept }}" {% if department == dept %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="year" class="form-select">
+          <option value="">All Years</option>
+          <option value="1" {% if year == 1 %}selected{% endif %}>Year 1</option>
+          <option value="2" {% if year == 2 %}selected{% endif %}>Year 2</option>
+          <option value="3" {% if year == 3 %}selected{% endif %}>Year 3</option>
+          <option value="4" {% if year == 4 %}selected{% endif %}>Year 4</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-search me-1"></i> Search
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Students Table -->
+{% if students %}
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">Students List</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Roll Number</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td><strong>{{ student.roll_number or 'N/A' }}</strong></td>
+            <td>
+              <div class="fw-semibold">{{ student.user.full_name }}</div>
+              <small class="text-muted">{{ student.user.username }}</small>
+            </td>
+            <td>{{ student.user.email }}</td>
+            <td>{{ student.department or 'N/A' }}</td>
+            <td>Year {{ student.year or 'N/A' }}</td>
+            <td>
+              {% if student.user.is_active %}
+              <span class="badge bg-success">Active</span>
+              {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('students.manage_view', student_id=student.id) }}" 
+                   class="btn btn-outline-primary" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{{ url_for('students.manage_edit', student_id=student.id) }}" 
+                   class="btn btn-outline-warning" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-outline-danger" 
+                        onclick="confirmDelete({{ student.id }}, '{{ student.user.full_name }}')" 
+                        title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  {% if pagination.pages > 1 %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('students.manage_students', page=pagination.prev_num, search=search, department=department, year=year) }}">Previous</a>
+        </li>
+        {% endif %}
+        
+        {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page %}
+            {% if page != pagination.page %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('students.manage_students', page=page, search=search, department=department, year=year) }}">{{ page }}</a>
+            </li>
+            {% else %}
+            <li class="page-item active">
+              <span class="page-link">{{ page }}</span>
+            </li>
+            {% endif %}
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('students.manage_students', page=pagination.next_num, search=search, department=department, year=year) }}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 mb-3"></i>
+    <p class="mb-3">No students found.</p>
+    <a href="{{ url_for('students.manage_create') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i> Add First Student
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Delete Confirmation Form (Hidden) -->
+<form id="delete-form" method="post" style="display:none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(studentId, studentName) {
+  if (confirm(`Are you sure you want to delete ${studentName}?\n\nThis will permanently delete:\n- Student profile\n- User account\n- All related data\n\nThis action cannot be undone!`)) {
+    const form = document.getElementById('delete-form');
+    form.action = `/students/manage/${studentId}/delete`;
+    form.submit();
+  }
+}
+</script>
+{% endblock %}

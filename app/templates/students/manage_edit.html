@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Edit Student - {{ user.full_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students.manage_students') }}">Manage Students</a></li>
+    <li class="breadcrumb-item active">Edit {{ user.full_name }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-10 mx-auto">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Student: {{ user.full_name }}</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {{ user_form.csrf_token }}
+          {{ profile_form.csrf_token }}
+          
+          <!-- User Account Section -->
+          <h6 class="border-bottom pb-2 mb-3">User Account Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ user_form.first_name.label(class="form-label") }}
+              {{ user_form.first_name(class="form-control" + (" is-invalid" if user_form.first_name.errors else "")) }}
+              {% if user_form.first_name.errors %}
+              <div class="invalid-feedback">{{ user_form.first_name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              {{ user_form.last_name.label(class="form-label") }}
+              {{ user_form.last_name(class="form-control" + (" is-invalid" if user_form.last_name.errors else "")) }}
+              {% if user_form.last_name.errors %}
+              <div class="invalid-feedback">{{ user_form.last_name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              {{ user_form.email.label(class="form-label") }}
+              {{ user_form.email(class="form-control" + (" is-invalid" if user_form.email.errors else "")) }}
+              {% if user_form.email.errors %}
+              <div class="invalid-feedback">{{ user_form.email.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              {{ user_form.phone.label(class="form-label") }}
+              {{ user_form.phone(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-4">
+                {{ user_form.is_active(class="form-check-input") }}
+                {{ user_form.is_active.label(class="form-check-label") }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Profile Section -->
+          <h6 class="border-bottom pb-2 mb-3">Student Profile Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ profile_form.roll_number.label(class="form-label") }}
+              {{ profile_form.roll_number(class="form-control" + (" is-invalid" if profile_form.roll_number.errors else "")) }}
+              {% if profile_form.roll_number.errors %}
+              <div class="invalid-feedback">{{ profile_form.roll_number.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.department.label(class="form-label") }}
+              {{ profile_form.department(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.course.label(class="form-label") }}
+              {{ profile_form.course(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.year.label(class="form-label") }}
+              {{ profile_form.year(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.date_of_birth.label(class="form-label") }}
+              {{ profile_form.date_of_birth(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.blood_group.label(class="form-label") }}
+              {{ profile_form.blood_group(class="form-select") }}
+            </div>
+          </div>
+
+          <!-- Parent/Guardian Information -->
+          <h6 class="border-bottom pb-2 mb-3">Parent/Guardian Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ profile_form.parent_name.label(class="form-label") }}
+              {{ profile_form.parent_name(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.parent_phone.label(class="form-label") }}
+              {{ profile_form.parent_phone(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.parent_email.label(class="form-label") }}
+              {{ profile_form.parent_email(class="form-control") }}
+            </div>
+          </div>
+
+          <!-- Emergency Contact -->
+          <h6 class="border-bottom pb-2 mb-3">Emergency Contact</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              {{ profile_form.emergency_contact_name.label(class="form-label") }}
+              {{ profile_form.emergency_contact_name(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ profile_form.emergency_contact_phone.label(class="form-label") }}
+              {{ profile_form.emergency_contact_phone(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ profile_form.emergency_contact_relation.label(class="form-label") }}
+              {{ profile_form.emergency_contact_relation(class="form-control") }}
+            </div>
+          </div>
+
+          <!-- Additional Information -->
+          <h6 class="border-bottom pb-2 mb-3">Additional Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              {{ profile_form.permanent_address.label(class="form-label") }}
+              {{ profile_form.permanent_address(class="form-control", rows=3) }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.id_proof_type.label(class="form-label") }}
+              {{ profile_form.id_proof_type(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.id_proof_number.label(class="form-label") }}
+              {{ profile_form.id_proof_number(class="form-control") }}
+            </div>
+            <div class="col-12">
+              {{ profile_form.medical_conditions.label(class="form-label") }}
+              {{ profile_form.medical_conditions(class="form-control", rows=2) }}
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('students.manage_students') }}" class="btn btn-secondary">
+              <i class="bi bi-x-circle me-1"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i> Update Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

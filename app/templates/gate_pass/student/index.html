@@ -73,13 +73,28 @@
             <td>{{ gp.destination }}</td>
             <td>{{ gp.departure_date.strftime('%d %b %I:%M %p') }}</td>
             <td>
-              {% if gp.status in ['approved', 'active'] and gp.otp_code %}
-              <span class="badge bg-success fs-6" style="letter-spacing: 0.1em;">{{ gp.otp_code }}</span>
+              {% if gp.status == 'approved' and gp.otp_code %}
+              {# Approved - show exit OTP #}
+              <div>
+                <span class="badge bg-primary" style="letter-spacing: 0.15em;">{{ gp.otp_code }}</span>
+                <small class="text-muted d-block">Exit Code</small>
+              </div>
+              {% elif gp.status in ['active', 'overdue'] %}
+              {# Active/Overdue - show entry OTP or button #}
+              {% if gp.entry_otp_code %}
+              <div>
+                <span class="badge bg-success" style="letter-spacing: 0.15em;">{{ gp.entry_otp_code }}</span>
+                <small class="text-muted d-block">Entry Code</small>
+              </div>
+              {% else %}
+              <a href="{{ url_for('gate_pass.view', pass_id=gp.id) }}" class="btn btn-sm btn-success">
+                <i class="bi bi-key-fill"></i> Get Entry Code
+              </a>
+              {% endif %}
               {% else %}
               <span class="text-muted small">-</span>
               {% endif %}
             </td>
-            <td>{{ gp.expected_return_date.strftime('%d %b %I:%M %p') }}</td>
             <td>
               {% if gp.status == 'pending' %}
               <span class="badge bg-warning">Pending</span>

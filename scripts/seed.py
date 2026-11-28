@@ -186,12 +186,12 @@ def seed():
         
         # Create 3 sample students if they don't exist
         students_data = [
-            ("student1@example.com", "student1", "Rahul", "Sharma", "CS2021001"),
-            ("student2@example.com", "student2", "Priya", "Patel", "CS2021002"),
-            ("student3@example.com", "student3", "Amit", "Kumar", "CS2021003"),
+            ("student1@example.com", "student1", "Rahul", "Sharma", "CS2021001", "9515222383", "Mr. Sharma"),
+            ("student2@example.com", "student2", "Priya", "Patel", "CS2021002", "9876543210", "Mr. Patel"),
+            ("student3@example.com", "student3", "Amit", "Kumar", "CS2021003", "9876543211", "Mrs. Kumar"),
         ]
         
-        for email, username, first, last, roll in students_data:
+        for email, username, first, last, roll, parent_phone, parent_name in students_data:
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(
@@ -208,7 +208,7 @@ def seed():
                 db.session.add(user)
                 db.session.flush()
                 
-                # Create student profile
+                # Create student profile with parent phone
                 profile = StudentProfile(
                     user_id=user.id,
                     roll_number=roll,
@@ -217,15 +217,24 @@ def seed():
                     course="B.Tech",
                     date_of_birth=date(2003, 1, 15),
                     blood_group="O+",
-                    emergency_contact_name="Parent Name",
-                    emergency_contact_phone="9876543210",
+                    emergency_contact_name=parent_name,
+                    emergency_contact_phone=parent_phone,
                     emergency_contact_relation="Father",
-                    parent_name="Parent Name",
-                    parent_phone="9876543210",
+                    parent_name=parent_name,
+                    parent_phone=parent_phone,
                     permanent_address="123 Sample Street, City",
                 )
                 db.session.add(profile)
-                print(f"Created student: {email}")
+                print(f"Created student: {email} with parent phone: {parent_phone}")
+            else:
+                # Update existing student with parent phone if not set
+                profile = user.student_profile
+                if profile and not profile.parent_phone:
+                    profile.parent_phone = parent_phone
+                    profile.parent_name = parent_name
+                    profile.emergency_contact_phone = parent_phone
+                    profile.emergency_contact_name = parent_name
+                    print(f"Updated student {email} with parent phone: {parent_phone}")
 
         # Create Warden user
         warden_email = "warden@hostelos.local"

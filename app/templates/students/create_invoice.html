@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Create Student Invoice{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Create Student Invoice</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('students.manage_fees') }}">Manage Fees</a></li>
+                    <li class="breadcrumb-item active">Create Invoice</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Invoice Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="invoiceForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.student_id.label(class="form-label") }}
+                            {{ form.student_id(class="form-select" + (" is-invalid" if form.student_id.errors else "")) }}
+                            {% if form.student_id.errors %}
+                                <div class="invalid-feedback">{{ form.student_id.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.due_date.label(class="form-label") }}
+                                {{ form.due_date(class="form-control" + (" is-invalid" if form.due_date.errors else ""), type="date") }}
+                                {% if form.due_date.errors %}
+                                    <div class="invalid-feedback">{{ form.due_date.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h6 class="border-top pt-3 mb-3">Invoice Line Items</h6>
+                        
+                        <div id="lineItems">
+                            <!-- Line items will be added here dynamically -->
+                            <div class="line-item card mb-2">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label class="form-label">Description</label>
+                                            <input type="text" name="description[]" class="form-control" placeholder="e.g., Room Rent - January" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Type</label>
+                                            <select name="item_type[]" class="form-select" required>
+                                                <option value="rent">Room Rent</option>
+                                                <option value="deposit">Security Deposit</option>
+                                                <option value="admission">Admission Fee</option>
+                                                <option value="maintenance">Maintenance</option>
+                                                <option value="mess">Mess Charges</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Qty</label>
+                                            <input type="number" name="quantity[]" class="form-control" value="1" min="1" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Rate (₹)</label>
+                                            <input type="number" name="unit_price[]" class="form-control" placeholder="5000" min="0" required>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-danger w-100 remove-item" disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary mb-3" id="addLineItem">
+                            <i class="bi bi-plus-circle"></i> Add Line Item
+                        </button>
+
+                        <div class="mb-3">
+                            {{ form.notes.label(class="form-label") }}
+                            {{ form.notes(class="form-control", rows=3, placeholder="Any additional notes or instructions") }}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create Invoice
+                            </button>
+                            <a href="{{ url_for('students.manage_fees') }}" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Invoice Creation Tips</h6>
+                    <ul class="small mb-0">
+                        <li>Select the student from the dropdown</li>
+                        <li>Set a reasonable due date (typically 15-30 days)</li>
+                        <li>Add all applicable charges as line items</li>
+                        <li>Common items: Room Rent, Maintenance, Deposit</li>
+                        <li>Student will receive notification via email/SMS</li>
+                        <li>Invoice can be paid online or at office</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card bg-info text-white mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Fee Structure Reference</h6>
+                    <p class="small mb-0">
+                        Standard Room: ₹5,000/month<br>
+                        Deluxe Room: ₹7,500/month<br>
+                        Suite: ₹10,000/month<br>
+                        Security Deposit: ₹10,000<br>
+                        Maintenance: ₹1,000/month
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let itemCount = 1;
+
+document.getElementById('addLineItem').addEventListener('click', function() {
+    itemCount++;
+    const lineItemsDiv = document.getElementById('lineItems');
+    const newItem = document.querySelector('.line-item').cloneNode(true);
+    
+    // Clear input values
+    newItem.querySelectorAll('input').forEach(input => {
+        if (input.name === 'quantity[]') {
+            input.value = 1;
+        } else if (input.type === 'number') {
+            input.value = '';
+        } else {
+            input.value = '';
+        }
+    });
+    
+    // Enable remove button
+    newItem.querySelector('.remove-item').disabled = false;
+    
+    lineItemsDiv.appendChild(newItem);
+    
+    // Update remove buttons
+    updateRemoveButtons();
+});
+
+document.getElementById('lineItems').addEventListener('click', function(e) {
+    if (e.target.closest('.remove-item')) {
+        e.target.closest('.line-item').remove();
+        updateRemoveButtons();
+    }
+});
+
+function updateRemoveButtons() {
+    const items = document.querySelectorAll('.line-item');
+    items.forEach((item, index) => {
+        const removeBtn = item.querySelector('.remove-item');
+        removeBtn.disabled = items.length === 1;
+    });
+}
+
+// Form validation
+document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+    const descriptions = document.querySelectorAll('input[name="description[]"]');
+    const prices = document.querySelectorAll('input[name="unit_price[]"]');
+    
+    let hasError = false;
+    
+    descriptions.forEach(desc => {
+        if (!desc.value.trim()) {
+            hasError = true;
+            desc.classList.add('is-invalid');
+        } else {
+            desc.classList.remove('is-invalid');
+        }
+    });
+    
+    prices.forEach(price => {
+        if (!price.value || parseFloat(price.value) <= 0) {
+            hasError = true;
+            price.classList.add('is-invalid');
+        } else {
+            price.classList.remove('is-invalid');
+        }
+    });
+    
+    if (hasError) {
+        e.preventDefault();
+        alert('Please fill in all required fields correctly');
+        return false;
+    }
+});
+</script>
+{% endblock %}

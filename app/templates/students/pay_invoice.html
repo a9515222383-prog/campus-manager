@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Pay Invoice - Online Payment{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Online Payment</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('students.my_fees') }}">My Fees</a></li>
+                    <li class="breadcrumb-item active">Pay Invoice</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Invoice Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Invoice Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
+                            <p><strong>Invoice Date:</strong> {{ invoice.invoice_date.strftime('%Y-%m-%d') }}</p>
+                            <p><strong>Due Date:</strong> {{ invoice.due_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(invoice.total_amount/100) }}</p>
+                            <p><strong>Already Paid:</strong> ₹{{ "%.2f"|format(invoice.paid_amount/100) }}</p>
+                            <p><strong>Balance Due:</strong> <span class="text-danger fw-bold">₹{{ "%.2f"|format(invoice.balance_due/100) }}</span></p>
+                        </div>
+                    </div>
+
+                    {% if invoice.line_items %}
+                    <h6 class="border-top pt-3">Line Items:</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in invoice.line_items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(item.unit_price/100) }}</td>
+                                <td>₹{{ "%.2f"|format(item.amount/100) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Method</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="" id="paymentForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Amount to Pay (₹)</label>
+                            {{ form.amount(class="form-control form-control-lg", value=(invoice.balance_due/100)|round(2)) }}
+                            <small class="text-muted">Maximum: ₹{{ "%.2f"|format(invoice.balance_due/100) }}</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Select Payment Method</label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <a href="{{ url_for('students.upi_payment', invoice_id=invoice.id) }}" class="text-decoration-none">
+                                        <div class="card hover-shadow">
+                                            <div class="card-body text-center py-4">
+                                                <i class="bi bi-phone fs-1 text-primary mb-2"></i>
+                                                <h5 class="mb-1">UPI Payment</h5>
+                                                <small class="text-muted">Google Pay, PhonePe, Paytm</small>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center py-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" value="card" id="payment_card">
+                                                <label class="form-check-label w-100" for="payment_card">
+                                                    <i class="bi bi-credit-card fs-1 text-success mb-2 d-block"></i>
+                                                    <h5 class="mb-1">Card</h5>
+                                                    <small class="text-muted">Credit/Debit Card</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center py-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" value="netbanking" id="payment_netbanking">
+                                                <label class="form-check-label w-100" for="payment_netbanking">
+                                                    <i class="bi bi-bank fs-1 text-info mb-2 d-block"></i>
+                                                    <h5 class="mb-1">Net Banking</h5>
+                                                    <small class="text-muted">All major banks</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center py-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" value="cash" id="payment_cash">
+                                                <label class="form-check-label w-100" for="payment_cash">
+                                                    <i class="bi bi-cash fs-1 text-warning mb-2 d-block"></i>
+                                                    <h5 class="mb-1">Pay at Office</h5>
+                                                    <small class="text-muted">Cash payment</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- For non-UPI payments -->
+
+                        <div class="mb-3">
+                            {{ form.notes.label(class="form-label") }}
+                            {{ form.notes(class="form-control", rows=2, placeholder="Any additional notes (optional)") }}
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> This is a demo payment system. In production, this would redirect to a secure payment gateway.
+                        </div>
+
+                        <div id="paymentButtons" class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-shield-check"></i> Proceed to Pay
+                            </button>
+                            <a href="{{ url_for('students.my_fees') }}" class="btn btn-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Payment Security Info -->
+            <div class="card bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-shield-check text-success"></i> Secure Payment</h6>
+                    <ul class="small mb-0">
+                        <li>256-bit SSL encryption</li>
+                        <li>PCI DSS compliant</li>
+                        <li>Instant receipt generation</li>
+                        <li>Refund available if needed</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Accepted Payment Methods -->
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Accepted Payment Methods</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary">Visa</span>
+                        <span class="badge bg-primary">Mastercard</span>
+                        <span class="badge bg-primary">Rupay</span>
+                        <span class="badge bg-success">UPI</span>
+                        <span class="badge bg-info">Net Banking</span>
+                        <span class="badge bg-warning">Paytm</span>
+                        <span class="badge bg-danger">PhonePe</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card bg-info text-white mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Need Help?</h6>
+                    <p class="small mb-2">Contact accounts office:</p>
+                    <p class="small mb-0">
+                        <i class="bi bi-telephone"></i> +91-1234567890<br>
+                        <i class="bi bi-envelope"></i> accounts@hostelos.local
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-shadow:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    transition: all 0.3s ease;
+}
+</style>
+
+<script>
+// Simple form validation for non-UPI payments
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    const amount = parseFloat(document.querySelector('input[name="amount"]').value);
+    const maxAmount = {{ invoice.balance_due/100 }};
+    
+    if (isNaN(amount) || amount <= 0 || amount > maxAmount) {
+        e.preventDefault();
+        alert('Please enter a valid amount between ₹1 and ₹' + maxAmount.toFixed(2));
+        return false;
+    }
+    
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+    if (!paymentMethod) {
+        e.preventDefault();
+        alert('Please select a payment method');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI QR Code Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        #qrcode {
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            display: inline-block;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        .upi-info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔷 UPI QR Code Test</h1>
+    <p>Testing QR code generation for UPI payment</p>
+    
+    <div id="status" class="status" style="display:none;"></div>
+    
+    <div id="qrcode"></div>
+    
+    <div class="upi-info">
+        <strong>UPI ID:</strong> <code>9515222383@ybl</code><br>
+        <strong>Amount:</strong> ₹500.00<br>
+        <strong>Invoice:</strong> INV-001
+    </div>
+    
+    <button onclick="regenerateQR()">Regenerate QR Code</button>
+    <button onclick="copyUPI()">Copy UPI ID</button>
+    
+    <p style="margin-top: 30px; color: #666; font-size: 14px;">
+        Scan the QR code with any UPI app:<br>
+        Google Pay, PhonePe, Paytm, BHIM
+    </p>
+    
+    <script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+    <script>
+        const UPI_ID = "9515222383@ybl";
+        const UPI_NAME = "HostelOS";
+        const AMOUNT = "500.00";
+        const INVOICE = "INV-001";
+        
+        let qrInstance = null;
+        
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = isError ? '#f8d7da' : '#d4edda';
+            statusDiv.style.color = isError ? '#721c24' : '#155724';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        function generateUPIString() {
+            const upiString = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&tn=${encodeURIComponent('Payment for ' + INVOICE)}&am=${AMOUNT}&cu=INR`;
+            console.log('UPI String:', upiString);
+            return upiString;
+        }
+        
+        function generateQR() {
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+            
+            if (typeof QRCode === 'undefined') {
+                showStatus('QRCode library not loaded!', true);
+                qrcodeDiv.innerHTML = '<p style="color: red;">QR library failed to load</p>';
+                return;
+            }
+            
+            try {
+                const upiString = generateUPIString();
+                qrInstance = new QRCode(qrcodeDiv, {
+                    text: upiString,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                showStatus('✓ QR Code generated successfully!');
+                console.log('QR generated successfully');
+            } catch (error) {
+                showStatus('Error: ' + error.message, true);
+                console.error('QR generation error:', error);
+                qrcodeDiv.innerHTML = '<p style="color: red;">Failed to generate QR</p>';
+            }
+        }
+        
+        function regenerateQR() {
+            generateQR();
+        }
+        
+        function copyUPI() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(UPI_ID).then(() => {
+                    showStatus('✓ UPI ID copied: ' + UPI_ID);
+                }).catch(err => {
+                    showStatus('Failed to copy', true);
+                });
+            } else {
+                showStatus('Clipboard not supported', true);
+            }
+        }
+        
+        // Generate on load
+        window.addEventListener('load', function() {
+            console.log('Page loaded, generating QR...');
+            setTimeout(generateQR, 500);
+        });
+    </script>
+</body>
+</html>

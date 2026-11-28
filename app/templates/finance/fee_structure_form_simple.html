@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Create Fee Structure{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Create Fee Structure</h2>
+    
+    <div class="card mt-4">
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    <label class="form-label">Hostel</label>
+                    {{ form.hostel_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Room Type</label>
+                    {{ form.room_type(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Monthly Rent (₹)</label>
+                    {{ form.monthly_rent(class="form-control", placeholder="5000") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Security Deposit (₹)</label>
+                    {{ form.security_deposit(class="form-control", placeholder="10000") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Admission Fee (₹)</label>
+                    {{ form.admission_fee(class="form-control", placeholder="5000") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Maintenance Fee (₹)</label>
+                    {{ form.maintenance_fee(class="form-control", placeholder="1000") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Effective From</label>
+                    {{ form.effective_from(class="form-control", type="date") }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Fee Structure</button>
+                <a href="{{ url_for('finance.fee_structure_list') }}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,247 @@
+╔══════════════════════════════════════════════════════════════╗
+║         WARDEN STUDENT MANAGEMENT - QUICK GUIDE            ║
+╚══════════════════════════════════════════════════════════════╝
+
+🎯 WHAT'S NEW?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Wardens now have a dedicated section to manage student profiles!
+
+📍 WHERE TO FIND IT?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Login as Warden
+2. Look at left sidebar
+3. Find "STUDENT MANAGEMENT" section
+4. Click "Manage Students"
+
+✨ FEATURES (5 Main Actions)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  VIEW ALL STUDENTS
+   • List of all students
+   • Search by name/roll number/email
+   • Filter by department and year
+   • See who has room allocation
+   • Shows active/inactive status
+
+2️⃣  ADD NEW STUDENT
+   • Creates user account automatically
+   • Complete student profile form
+   • Parent and emergency contact info
+   • All in one place!
+
+3️⃣  EDIT STUDENT
+   • Update any student information
+   • Change department, year, contact info
+   • Activate/deactivate account
+   • Cannot change role (stays as student)
+
+4️⃣  VIEW STUDENT PROFILE
+   • See complete student details
+   • Room allocation status
+   • Recent gate passes
+   • All contact information
+
+5️⃣  DELETE STUDENT
+   • Remove student profile
+   • Deletes user account too
+   • Safety check: Can't delete if has room
+   • Confirmation required
+
+🔍 SEARCH & FILTER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Search by:
+  • Student name
+  • Roll number
+  • Email address
+
+Filter by:
+  • Department (CS, ME, EE, etc.)
+  • Year (1, 2, 3, 4)
+
+Combine them!
+  Example: Search "John" + Department "CS" + Year 2
+
+📊 STATISTICS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+At top of page you'll see:
+
+┌─────────────┐  ┌─────────────┐  ┌─────────────┐
+│   Total     │  │   Active    │  │With Rooms   │
+│ Students    │  │  Students   │  │ Allocated   │
+└─────────────┘  └─────────────┘  └─────────────┘
+
+🚀 QUICK START GUIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TO ADD A STUDENT:
+─────────────────
+1. Click "Add New Student" (top right green button)
+2. Fill required fields:
+   ✓ First Name
+   ✓ Last Name
+   ✓ Email (must be unique)
+   ✓ Username (must be unique)
+   ✓ Password (min 8 chars)
+   ✓ Roll Number (must be unique)
+3. Fill optional fields (recommended):
+   • Phone number
+   • Department
+   • Year
+   • Parent phone (for SMS)
+4. Click "Create Student"
+5. Done! User account + profile created automatically
+
+TO EDIT A STUDENT:
+──────────────────
+1. Find student in list
+2. Click pencil icon (Edit)
+3. Update information
+4. Click "Update Student"
+5. Done!
+
+TO VIEW A STUDENT:
+──────────────────
+1. Find student in list
+2. Click eye icon (View)
+3. See all details including:
+   • Room allocation
+   • Recent gate passes
+   • Contact information
+
+TO DELETE A STUDENT:
+────────────────────
+1. Find student in list
+2. Click trash icon (Delete)
+3. Read confirmation message
+4. Click OK to confirm
+
+⚠️ NOTE: Can't delete if student has active room!
+   → Go to room allocation
+   → Deallocate first
+   → Then delete student
+
+⚠️ IMPORTANT NOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ All students auto-assigned "student" role
+✓ Cannot change roles (security feature)
+✓ Email must be unique per student
+✓ Roll number must be unique per student
+✓ Deleting is permanent (cannot undo!)
+✓ Parent phone used for SMS notifications
+✓ All actions are logged (audit trail)
+
+🆚 DIFFERENCE FROM ADMIN USERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Admin Users Section:
+  • Creates ANY type of user
+  • Can assign multiple roles
+  • General user management
+  • No student-specific info
+
+Warden Students Section:
+  • Creates ONLY students
+  • Auto-assigns student role
+  • Student-focused interface
+  • Shows room allocation
+  • Shows gate passes
+  • Complete profile form
+
+📋 STUDENT INFORMATION COLLECTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Account Information:
+  • Name, Email, Username, Password, Phone
+
+Student Profile:
+  • Roll Number, Department, Course, Year
+  • Date of Birth, Blood Group
+
+Parent/Guardian:
+  • Parent Name, Phone, Email
+
+Emergency Contact:
+  • Contact Name, Phone, Relation
+
+Additional:
+  • Permanent Address
+  • ID Proof (Type and Number)
+  • Medical Conditions
+
+🔐 SECURITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Permission required: students.manage
+✓ Only wardens and admins can access
+✓ All actions logged for audit
+✓ Cannot delete if has room allocation
+✓ Confirmation required for delete
+✓ Password hashed and secure
+✓ CSRF protection on all forms
+
+🎓 TYPICAL WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Start of Semester:
+1. Add all new students
+2. Import bulk data (coming soon)
+3. Assign rooms
+4. Verify parent phone numbers
+
+During Semester:
+1. Update student info as needed
+2. Check room allocations
+3. Monitor gate passes
+4. Handle profile updates
+
+End of Semester:
+1. Deallocate rooms
+2. Mark students inactive (don't delete)
+3. Generate reports
+
+💡 TIPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Always add parent phone for SMS notifications
+✓ Use consistent roll number format
+✓ Mark inactive instead of delete (keeps history)
+✓ Use search to find students quickly
+✓ Check room allocation before delete
+✓ Use department filters for bulk operations
+✓ Keep emergency contact updated
+✓ Verify email before creating account
+
+❓ TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Email already exists"
+→ Another user has this email, use different one
+
+"Roll number already exists"
+→ Duplicate roll number, check existing records
+
+"Cannot delete student with active room allocation"
+→ Deallocate room first, then try delete again
+
+"You do not have permission"
+→ Only wardens/admins can access this feature
+
+"Validation error"
+→ Check all required fields are filled correctly
+
+📞 SUPPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Need help? Contact:
+  • System Administrator
+  • Technical Support Team
+  • Email: support@hostelos.com
+
+═══════════════════════════════════════════════════════════════
+
+✅ STATUS: PRODUCTION READY
+📅 Date: November 4, 2026
+🔄 Last Updated: November 4, 2026
+
+═══════════════════════════════════════════════════════════════

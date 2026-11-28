@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Record Payment - Finance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Record Payment</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('finance.index') }}">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('finance.invoice_list') }}">Invoices</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('finance.invoice_detail', id=invoice.id) }}">Invoice #{{ invoice.invoice_number }}</a></li>
+                    <li class="breadcrumb-item active">Record Payment</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Invoice Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
+                            <p><strong>Student:</strong> {{ invoice.student.user.full_name }}</p>
+                            <p><strong>Invoice Date:</strong> {{ invoice.invoice_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(invoice.total_amount) }}</p>
+                            <p><strong>Paid Amount:</strong> ₹{{ "%.2f"|format(invoice.paid_amount) }}</p>
+                            <p><strong>Balance:</strong> <span class="text-danger fw-bold">₹{{ "%.2f"|format(invoice.total_amount - invoice.paid_amount) }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.amount.label(class="form-label") }}
+                            {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else ""), value=(invoice.total_amount - invoice.paid_amount)) }}
+                            {% if form.amount.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.amount.errors[0] }}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">Maximum: ₹{{ "%.2f"|format(invoice.total_amount - invoice.paid_amount) }}</small>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.payment_method.label(class="form-label") }}
+                            {{ form.payment_method(class="form-select" + (" is-invalid" if form.payment_method.errors else "")) }}
+                            {% if form.payment_method.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.payment_method.errors[0] }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.transaction_id.label(class="form-label") }}
+                            {{ form.transaction_id(class="form-control", placeholder="e.g., TXN123456789") }}
+                            <small class="text-muted">Optional - For bank transfers, UPI, or card payments</small>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.notes.label(class="form-label") }}
+                            {{ form.notes(class="form-control", rows=3, placeholder="Any additional notes...") }}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-cash-coin"></i> Record Payment
+                            </button>
+                            <a href="{{ url_for('finance.invoice_detail', id=invoice.id) }}" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Payment Methods</h5>
+                    <ul class="small mb-0">
+                        <li><strong>Cash:</strong> Direct cash payment</li>
+                        <li><strong>Bank Transfer:</strong> NEFT/RTGS/IMPS</li>
+                        <li><strong>UPI:</strong> Google Pay, PhonePe, etc.</li>
+                        <li><strong>Card:</strong> Credit/Debit card</li>
+                        <li><strong>Cheque:</strong> Bank cheque</li>
+                        <li><strong>Online:</strong> Payment gateway</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card bg-info text-white mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Important Note</h6>
+                    <p class="small mb-0">
+                        Always verify the payment before recording. Once recorded, payment entries are permanent for audit purposes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

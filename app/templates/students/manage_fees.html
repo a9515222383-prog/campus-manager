@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Student Fees - Warden{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Manage Student Fees</h2>
+                <p class="text-muted">Create and manage fee invoices for students</p>
+            </div>
+            <div>
+                <a href="{{ url_for('students.create_student_invoice') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create Invoice
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Options -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="partial" {% if request.args.get('status') == 'partial' %}selected{% endif %}>Partial</option>
+                                <option value="paid" {% if request.args.get('status') == 'paid' %}selected{% endif %}>Paid</option>
+                                <option value="overdue" {% if request.args.get('status') == 'overdue' %}selected{% endif %}>Overdue</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Student</label>
+                            <input type="text" name="search" class="form-control" placeholder="Name or Roll No" value="{{ request.args.get('search', '') }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-funnel"></i> Filter
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <a href="{{ url_for('students.manage_fees') }}" class="btn btn-secondary w-100">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small">Pending Collection</p>
+                    <h4 class="mb-0">₹{{ "%.2f"|format(stats.pending_amount/100) }}</h4>
+                    <small class="text-muted">{{ stats.pending_count }} invoices</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small">Overdue</p>
+                    <h4 class="mb-0 text-danger">₹{{ "%.2f"|format(stats.overdue_amount/100) }}</h4>
+                    <small class="text-muted">{{ stats.overdue_count }} invoices</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small">Collected</p>
+                    <h4 class="mb-0 text-success">₹{{ "%.2f"|format(stats.collected_amount/100) }}</h4>
+                    <small class="text-muted">This month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small">Total Students</p>
+                    <h4 class="mb-0">{{ stats.total_students }}</h4>
+                    <small class="text-muted">Active</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Student Invoices</h5>
+                </div>
+                <div class="card-body">
+                    {% if invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Student</th>
+                                    <th>Roll Number</th>
+                                    <th>Invoice Date</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                <tr>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.student.user.full_name }}</td>
+                                    <td>{{ invoice.student.roll_number }}</td>
+                                    <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if invoice.is_overdue %}
+                                        <span class="text-danger">{{ invoice.due_date.strftime('%Y-%m-%d') }}</span>
+                                        {% else %}
+                                        {{ invoice.due_date.strftime('%Y-%m-%d') }}
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(invoice.total_amount/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(invoice.paid_amount/100) }}</td>
+                                    <td>₹{{ "%.2f"|format(invoice.balance_due/100) }}</td>
+                                    <td>
+                                        {% if invoice.status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% elif invoice.status == 'partial' %}
+                                        <span class="badge bg-info">Partial</span>
+                                        {% elif invoice.status == 'overdue' %}
+                                        <span class="badge bg-danger">Overdue</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('finance.invoice_detail', id=invoice.id) }}" class="btn btn-outline-primary" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% if invoice.balance_due > 0 %}
+                                            <a href="{{ url_for('finance.record_payment_route', invoice_id=invoice.id) }}" class="btn btn-outline-success" title="Record Payment">
+                                                <i class="bi bi-cash-coin"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if pagination %}
+                    <nav aria-label="Page navigation" class="mt-3">
+                        <ul class="pagination justify-content-center">
+                            {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('students.manage_fees', page=pagination.prev_num, status=request.args.get('status'), search=request.args.get('search')) }}">Previous</a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    {% if page_num == pagination.page %}
+                                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                                    {% else %}
+                                    <li class="page-item"><a class="page-link" href="{{ url_for('students.manage_fees', page=page_num, status=request.args.get('status'), search=request.args.get('search')) }}">{{ page_num }}</a></li>
+                                    {% endif %}
+                                {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('students.manage_fees', page=pagination.next_num, status=request.args.get('status'), search=request.args.get('search')) }}">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
+                        <h5 class="mt-3 text-muted">No Invoices Found</h5>
+                        <p class="text-muted">Create invoices for students to get started</p>
+                        <a href="{{ url_for('students.create_student_invoice') }}" class="btn btn-primary mt-2">
+                            <i class="bi bi-plus-circle"></i> Create First Invoice
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
