@@ -74,27 +74,14 @@ class ProductionConfig(BaseConfig):
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
     
-    @property
-    def SQLALCHEMY_DATABASE_URI(self):
-        # Fix for PostgreSQL URL (Render/Heroku use postgres://, SQLAlchemy needs postgresql://)
-        _db_url = os.environ.get("DATABASE_URL", "")
-        if not _db_url:
-            print("⚠️  WARNING: DATABASE_URL not set!")
-            print("Please set DATABASE_URL in your Render environment variables.")
-            print("Go to: Render Dashboard → Your Service → Environment → Add DATABASE_URL")
-            raise ValueError("DATABASE_URL environment variable is not set! Check Render environment variables.")
-        
+    # Fix for PostgreSQL URL (Render/Heroku use postgres://, SQLAlchemy needs postgresql://)
+    _db_url = os.environ.get("DATABASE_URL", "")
+    if _db_url:
         if _db_url.startswith("postgres://"):
             _db_url = _db_url.replace("postgres://", "postgresql://", 1)
-        return _db_url
-    
-    # Set it as class attribute too for compatibility
-    def __init__(self):
-        _db_url = os.environ.get("DATABASE_URL", "")
-        if _db_url:
-            if _db_url.startswith("postgres://"):
-                _db_url = _db_url.replace("postgres://", "postgresql://", 1)
-            self.__class__.SQLALCHEMY_DATABASE_URI = _db_url
+        SQLALCHEMY_DATABASE_URI = _db_url
+    else:
+        SQLALCHEMY_DATABASE_URI = None
 
     @classmethod
     def init_app(cls, app):
