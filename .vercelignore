@@ -1,0 +1,10 @@
+requirements-full.txt
+requirements-prod.txt
+requirements-vercel.txt
+build.sh
+render.yaml
+*.pyc
+__pycache__/
+.pytest_cache/
+instance/
+.env
