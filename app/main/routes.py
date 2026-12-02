@@ -16,5 +16,11 @@ def dashboard():
     from flask import render_template
     if not current_user.is_authenticated:
         return redirect(url_for("auth.login"))
+    
     role = current_user.get_primary_role()
+    
+    # Redirect specific roles to their dashboards
+    if role == "sports_incharge":
+        return redirect(url_for("sports.authority_dashboard"))
+    
     return render_template("dashboard/index.html", role=role)

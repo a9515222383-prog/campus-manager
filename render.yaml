@@ -1,30 +1,32 @@
+# Render.com Blueprint Configuration
+# This file defines infrastructure as code for automatic deployment
+
 services:
-  # Web Service
+  # Web Service (Flask Application)
   - type: web
-    name: hostelos
-    runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt && python -c "from app import create_app, db; from app.models import *; app = create_app('production'); app.app_context().push(); db.create_all(); print('Database initialized!')"
-    startCommand: gunicorn run:app
+    name: hostel-management-system
+    env: python
+    region: singapore  # Change to your preferred region
+    plan: free  # Free tier
+    buildCommand: bash build.sh
+    startCommand: gunicorn -w 4 -b 0.0.0.0:$PORT "app:create_app('production')"
+    healthCheckPath: /auth/login
     envVars:
       - key: FLASK_ENV
         value: production
       - key: SECRET_KEY
-        generateValue: true
+        generateValue: true  # Render will auto-generate secure key
       - key: DATABASE_URL
         fromDatabase:
-          name: hostelos-db
+          name: hostel-db
           property: connectionString
       - key: PYTHON_VERSION
         value: 3.11.0
-      - key: SMS_ENABLED
-        value: false
-      - key: BASE_URL
-        value: https://hostelos.onrender.com
-    
+
+databases:
   # PostgreSQL Database
-  - type: pserv
-    name: hostelos-db
-    runtime: postgresql
-    plan: free
-    ipAllowList: []
+  - name: hostel-db
+    plan: free  # Free tier (expires after 90 days, can renew)
+    databaseName: hosteldb
+    user: hosteluser
+    region: singapore  # Same as web service

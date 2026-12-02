@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Sports Bookings{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="bi bi-trophy"></i> Manage Sports Bookings</h2>
+                    <p class="text-muted">View and manage all sports facility bookings</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('sports.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Sports Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-calendar-check" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Total Bookings</h6>
+                            <h2 class="mb-0">{{ stats.total if stats else 0 }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-clock-history" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Upcoming</h6>
+                            <h2 class="mb-0">{{ stats.upcoming if stats else 0 }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-check-circle" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Completed</h6>
+                            <h2 class="mb-0">{{ stats.completed if stats else 0 }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-x-circle" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Cancelled</h6>
+                            <h2 class="mb-0">{{ stats.cancelled if stats else 0 }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Upcoming Confirmed Bookings</h5>
+        </div>
+        <div class="card-body">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Booking #</th>
+                            <th>Student</th>
+                            <th>Facility</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><strong>{{ booking.booking_number }}</strong></td>
+                            <td>
+                                <strong>{{ booking.student.user.full_name }}</strong><br>
+                                <small class="text-muted">{{ booking.student.student_id }}</small>
+                            </td>
+                            <td>
+                                <i class="bi bi-geo-alt"></i> {{ booking.facility.name }}<br>
+                                <small class="text-muted">{{ booking.facility.facility_type|title }}</small>
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar"></i>
+                                {{ booking.booking_date.strftime('%d %b %Y') }}
+                            </td>
+                            <td>
+                                <i class="bi bi-clock"></i>
+                                {{ booking.start_time.strftime('%I:%M %p') }}<br>
+                                <small class="text-muted">to {{ booking.end_time.strftime('%I:%M %p') }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ booking.duration_hours|round(1) }} hrs</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">
+                                    {{ booking.status|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('sports.booking_detail', id=booking.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No upcoming confirmed bookings found.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

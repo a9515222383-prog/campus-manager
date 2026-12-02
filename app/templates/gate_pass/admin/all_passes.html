@@ -59,7 +59,7 @@
               {% if gp.exit_time %}
               <div class="text-success">
                 <i class="bi bi-box-arrow-right"></i>
-                {{ gp.exit_time.strftime('%d %b %I:%M %p') }}
+                {{ gp.exit_time.strftime('%d %b %Y %I:%M %p') }}
               </div>
               <small class="text-muted">by {{ gp.exit_scanner.full_name if gp.exit_scanner else 'Unknown' }}</small>
               {% else %}
@@ -70,7 +70,7 @@
               {% if gp.entry_time %}
               <div class="text-primary">
                 <i class="bi bi-box-arrow-in-left"></i>
-                {{ gp.entry_time.strftime('%d %b %I:%M %p') }}
+                {{ gp.entry_time.strftime('%d %b %Y %I:%M %p') }}
               </div>
               <small class="text-muted">by {{ gp.entry_scanner.full_name if gp.entry_scanner else 'Unknown' }}</small>
               {% else %}

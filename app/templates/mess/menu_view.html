@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Mess Menu{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Mess Menu</h2>
+    {% if current_user.has_permission('mess.manage') %}
+    <a href="{{ url_for('mess.menu_create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add/Edit Menu
+    </a>
+    {% endif %}
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Filter Menu</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('mess.menu_view') }}" class="row g-3">
+                    <div class="col-md-5">
+                        <label for="hostel_id" class="form-label">Select Hostel</label>
+                        <select name="hostel_id" id="hostel_id" class="form-select" required>
+                            <option value="">-- Select Hostel --</option>
+                            {% for hostel in hostels %}
+                            <option value="{{ hostel.id }}" {% if selected_hostel == hostel.id %}selected{% endif %}>
+                                {{ hostel.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="date" class="form-label">Select Date</label>
+                        <input type="date" name="date" id="date" class="form-control" 
+                               value="{{ menu_date.isoformat() if menu_date else '' }}">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> View Menu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if selected_hostel %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    Menu for {{ menu_date.strftime('%d %B %Y') if menu_date else 'Today' }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if menus %}
+                <div class="row">
+                    {% for menu in menus %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-primary h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="bi bi-clock"></i> {{ menu.meal_type|title }}
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2">Menu Items:</h6>
+                                <p class="mb-2">{{ menu.items }}</p>
+                                {% if menu.description %}
+                                <hr>
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle"></i> {{ menu.description }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer text-muted">
+                                <small>
+                                    <i class="bi bi-calendar"></i> {{ menu.menu_date.strftime('%d %b %Y') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No menu has been set for this date.
+                    {% if current_user.has_permission('mess.manage') %}
+                    <a href="{{ url_for('mess.menu_create') }}" class="alert-link">Create one now</a>.
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+    <i class="bi bi-arrow-up"></i> Please select a hostel and date to view the menu.
+</div>
+{% endif %}
+{% endblock %}

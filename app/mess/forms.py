@@ -53,3 +53,20 @@ class MessInventoryForm(FlaskForm):
     quantity = FloatField("Quantity", validators=[DataRequired(), NumberRange(min=0)])
     unit = StringField("Unit (kg/liters/pieces)", validators=[DataRequired(), Length(max=20)])
     reorder_level = FloatField("Reorder Level", validators=[DataRequired(), NumberRange(min=0)])
+
+
+class MessDailyUsageForm(FlaskForm):
+    """Form for recording daily usage of inventory items."""
+    hostel_id = SelectField("Hostel", coerce=int, validators=[Optional()])
+    inventory_id = IntegerField("Item", validators=[DataRequired()])
+    usage_date = DateField("Usage Date", validators=[DataRequired()])
+    meal_type = SelectField("Meal Type", choices=[
+        ("", "-- Select if applicable --"),
+        ("breakfast", "Breakfast"),
+        ("lunch", "Lunch"),
+        ("dinner", "Dinner"),
+        ("snacks", "Snacks")
+    ], validators=[Optional()])
+    quantity_used = FloatField("Quantity Used", validators=[DataRequired(), NumberRange(min=0)])
+    purpose = StringField("Purpose", validators=[Optional(), Length(max=100)])
+    notes = TextAreaField("Notes", validators=[Optional(), Length(max=500)])

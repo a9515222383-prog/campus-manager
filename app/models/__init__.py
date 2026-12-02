@@ -4,7 +4,7 @@ from .audit import AuditLog, SystemSetting
 from .student import StudentProfile, RoomAllocation, RoomTransferRequest
 from .gate_pass import GatePass, GatePassLog
 from .finance import FeeStructure, Invoice, InvoiceLineItem, Payment
-from .mess import MessMenu, MessAttendance, MessBill, MessInventory
+from .mess import MessMenu, MessAttendance, MessBill, MessInventory, MessDailyUsage
 from .complaint import Complaint, ComplaintComment
 from .sports import SportsFacility, SportsBooking
 from .attendance import Attendance, Announcement
@@ -16,7 +16,7 @@ __all__ = [
     "StudentProfile", "RoomAllocation", "RoomTransferRequest",
     "GatePass", "GatePassLog",
     "FeeStructure", "Invoice", "InvoiceLineItem", "Payment",
-    "MessMenu", "MessAttendance", "MessBill", "MessInventory",
+    "MessMenu", "MessAttendance", "MessBill", "MessInventory", "MessDailyUsage",
     "Complaint", "ComplaintComment",
     "SportsFacility", "SportsBooking",
     "Attendance", "Announcement",

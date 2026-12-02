@@ -2,7 +2,7 @@ from app.extensions import db
 from app.models.gate_pass import GatePass, GatePassLog
 from app.models.audit import AuditLog
 from app.services.sms_service import sms_service
-from datetime import datetime, timezone
+from datetime import datetime
 import logging
 
 logger = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ def review_gate_pass(gate_pass_id, reviewer_id, status, notes=None):
     gate_pass.status = status
     gate_pass.reviewed_by = reviewer_id
     gate_pass.review_notes = notes
-    gate_pass.reviewed_at = datetime.now(timezone.utc)
+    gate_pass.reviewed_at = datetime.now()
     
     # Generate QR code if approved
     if status == "approved":
@@ -93,7 +93,7 @@ def scan_exit(qr_code, scanner_id):
         raise ValueError("Exit already recorded")
     
     gate_pass.status = "active"
-    gate_pass.exit_time = datetime.now(timezone.utc)
+    gate_pass.exit_time = datetime.now()
     gate_pass.exit_scanned_by = scanner_id
     
     # Log action
@@ -172,8 +172,8 @@ def scan_entry(qr_code, scanner_id):
     was_overdue = gate_pass.status == "overdue"
     
     gate_pass.status = "completed"
-    gate_pass.entry_time = datetime.now(timezone.utc)
-    gate_pass.actual_return_date = datetime.now(timezone.utc)
+    gate_pass.entry_time = datetime.now()
+    gate_pass.actual_return_date = datetime.now()
     gate_pass.entry_scanned_by = scanner_id
     
     # Invalidate entry OTP (one-time use)
@@ -241,7 +241,7 @@ def cancel_gate_pass(gate_pass_id, canceller_id, reason=None):
 
 def mark_overdue_passes():
     """Mark active gate passes as overdue (called by cron/scheduler)"""
-    now = datetime.now(timezone.utc)
+    now = datetime.now()
     overdue_passes = GatePass.query.filter(
         GatePass.status == "active",
         GatePass.expected_return_date < now,

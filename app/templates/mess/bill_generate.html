@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Mess Bill{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="bi bi-receipt-cutoff"></i> Generate Mess Bill</h2>
+                    <p class="text-muted">Generate monthly mess bills for students</p>
+                </div>
+                <a href="{{ url_for('mess.bill_list') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Bills
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Generate Bill</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('mess.bill_generate') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.billing_month.label }}</label>
+                            {{ form.billing_month(class="form-control" + (" is-invalid" if form.billing_month.errors else "")) }}
+                            {% if form.billing_month.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.billing_month.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">Select the month for which to generate bills</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.breakfast_rate.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.breakfast_rate(class="form-control" + (" is-invalid" if form.breakfast_rate.errors else "")) }}
+                                </div>
+                                {% if form.breakfast_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.breakfast_rate.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.lunch_rate.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.lunch_rate(class="form-control" + (" is-invalid" if form.lunch_rate.errors else "")) }}
+                                </div>
+                                {% if form.lunch_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.lunch_rate.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.dinner_rate.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.dinner_rate(class="form-control" + (" is-invalid" if form.dinner_rate.errors else "")) }}
+                                </div>
+                                {% if form.dinner_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.dinner_rate.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.snacks_rate.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.snacks_rate(class="form-control" + (" is-invalid" if form.snacks_rate.errors else "")) }}
+                                </div>
+                                {% if form.snacks_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.snacks_rate.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> This will generate mess bills based on attendance and menu for the selected month.
+                            If a specific student is selected, only their bill will be generated. Otherwise, bills will be created for all students.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('mess.bill_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Generate Bills
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

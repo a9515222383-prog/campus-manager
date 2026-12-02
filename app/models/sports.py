@@ -50,7 +50,11 @@ class SportsBooking(db.Model):
     participants_count = db.Column(db.Integer, nullable=False, default=1)
     purpose = db.Column(db.String(200), nullable=True)
     
-    status = db.Column(db.String(20), nullable=False, default="confirmed")  # confirmed, cancelled, completed
+    status = db.Column(db.String(20), nullable=False, default="pending")  # pending, approved, rejected, cancelled, completed
+    
+    approved_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    approved_at = db.Column(db.DateTime, nullable=True)
+    rejection_reason = db.Column(db.Text, nullable=True)
     
     cancelled_at = db.Column(db.DateTime, nullable=True)
     cancellation_reason = db.Column(db.Text, nullable=True)
@@ -60,6 +64,7 @@ class SportsBooking(db.Model):
     # Relationships
     facility = db.relationship("SportsFacility", backref="bookings")
     student = db.relationship("StudentProfile", backref="sports_bookings")
+    approver = db.relationship("User", backref="approved_bookings", foreign_keys=[approved_by])
     
     # Unique constraint
     __table_args__ = (
@@ -74,7 +79,7 @@ class SportsBooking(db.Model):
         """Check if booking is in the future."""
         now = datetime.utcnow()
         booking_datetime = datetime.combine(self.booking_date, self.start_time)
-        return booking_datetime > now and self.status == "confirmed"
+        return booking_datetime > now and self.status in ["approved", "pending"]
     
     @property
     def duration_hours(self):

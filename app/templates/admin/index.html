@@ -126,8 +126,8 @@
               <tr>
                 <td class="text-muted">Occupancy Rate</td>
                 <td class="text-end fw-semibold">
-                  {% if hostel_stats.total_capacity > 0 %}
-                  {{ "%.1f"|format((hostel_stats.occupied_beds / hostel_stats.total_capacity * 100)) }}%
+                  {% if hostel_stats.total_beds > 0 %}
+                  {{ "%.1f"|format((hostel_stats.occupied_beds / hostel_stats.total_beds * 100)) }}%
                   {% else %}
                   0%
                   {% endif %}

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Record Daily Usage{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-clipboard-plus"></i> Record Daily Usage</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="usageForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="hostel_id" class="form-label">
+                                    <i class="bi bi-building"></i> Hostel (Auto-filled)
+                                </label>
+                                {{ form.hostel_id(class="form-select", id="hostel_id", disabled="disabled") }}
+                                <small class="form-text text-muted">
+                                    Will be set automatically based on selected item
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="usage_date" class="form-label">
+                                    <i class="bi bi-calendar"></i> Usage Date *
+                                </label>
+                                {{ form.usage_date(class="form-control", id="usage_date") }}
+                                {% if form.usage_date.errors %}
+                                    <div class="text-danger small">{{ form.usage_date.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="item_search" class="form-label">
+                                <i class="bi bi-box-seam"></i> Search Item *
+                            </label>
+                            <input type="text" class="form-control" id="item_search" 
+                                   placeholder="Type to search items..." autocomplete="off">
+                            {{ form.inventory_id(type="hidden", id="inventory_id") }}
+                            
+                            <!-- Search Results Dropdown -->
+                            <div id="search_results" class="list-group mt-2" style="display: none; max-height: 300px; overflow-y: auto;"></div>
+                            
+                            <!-- Selected Item Display -->
+                            <div id="selected_item" class="alert alert-success mt-2" style="display: none;">
+                                <strong>Selected:</strong> <span id="selected_item_name"></span>
+                                <button type="button" class="btn-close float-end" onclick="clearSelection()"></button>
+                            </div>
+                            
+                            {% if form.inventory_id.errors %}
+                                <div class="text-danger small">{{ form.inventory_id.errors[0] }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                All inventory items are searchable across all hostels
+                            </small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="quantity_used" class="form-label">
+                                    <i class="bi bi-123"></i> Quantity Used *
+                                </label>
+                                {{ form.quantity_used(class="form-control", id="quantity_used", step="0.01", placeholder="Enter quantity") }}
+                                {% if form.quantity_used.errors %}
+                                    <div class="text-danger small">{{ form.quantity_used.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="meal_type" class="form-label">
+                                    <i class="bi bi-egg-fried"></i> Meal Type (Optional)
+                                </label>
+                                {{ form.meal_type(class="form-select", id="meal_type") }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="purpose" class="form-label">
+                                <i class="bi bi-tag"></i> Purpose
+                            </label>
+                            {{ form.purpose(class="form-control", id="purpose", placeholder="e.g., Cooking, Serving, Wastage") }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">
+                                <i class="bi bi-sticky"></i> Notes
+                            </label>
+                            {{ form.notes(class="form-control", id="notes", rows="3", placeholder="Any additional notes...") }}
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> Recording this usage will automatically deduct the quantity from the inventory.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('mess.daily_usage_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Record Usage
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let allItems = [];
+let searchTimeout;
+
+// Load all items on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadAllItems();
+});
+
+// Load all inventory items (not just for selected hostel)
+function loadAllItems() {
+    fetch('/mess/api/inventory-items/all')
+        .then(response => response.json())
+        .then(data => {
+            allItems = data;
+            console.log(`Loaded ${allItems.length} items`);
+        })
+        .catch(error => {
+            console.error('Error loading inventory items:', error);
+        });
+}
+
+// Search items as user types
+document.getElementById('item_search').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const searchTerm = this.value.toLowerCase().trim();
+    const resultsDiv = document.getElementById('search_results');
+    
+    if (searchTerm.length < 1) {
+        resultsDiv.style.display = 'none';
+        return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+        const filteredItems = allItems.filter(item => 
+            item.name.toLowerCase().includes(searchTerm) ||
+            item.category.toLowerCase().includes(searchTerm) ||
+            item.hostel_name.toLowerCase().includes(searchTerm)
+        );
+        
+        displaySearchResults(filteredItems);
+    }, 300);
+});
+
+// Display search results
+function displaySearchResults(items) {
+    const resultsDiv = document.getElementById('search_results');
+    
+    if (items.length === 0) {
+        resultsDiv.innerHTML = '<div class="list-group-item text-muted">No items found</div>';
+        resultsDiv.style.display = 'block';
+        return;
+    }
+    
+    resultsDiv.innerHTML = '';
+    items.forEach(item => {
+        const itemDiv = document.createElement('a');
+        itemDiv.href = '#';
+        itemDiv.className = 'list-group-item list-group-item-action';
+        itemDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>${item.name}</strong>
+                    <br>
+                    <small class="text-muted">
+                        <span class="badge bg-secondary">${item.category}</span>
+                        <span class="badge bg-info">${item.hostel_name}</span>
+                        <span class="badge ${item.quantity > 0 ? 'bg-success' : 'bg-danger'}">
+                            ${item.quantity} ${item.unit} available
+                        </span>
+                    </small>
+                </div>
+            </div>
+        `;
+        
+        itemDiv.addEventListener('click', function(e) {
+            e.preventDefault();
+            selectItem(item);
+        });
+        
+        resultsDiv.appendChild(itemDiv);
+    });
+    
+    resultsDiv.style.display = 'block';
+}
+
+// Select an item
+function selectItem(item) {
+    document.getElementById('inventory_id').value = item.id;
+    document.getElementById('item_search').value = '';
+    document.getElementById('search_results').style.display = 'none';
+    
+    document.getElementById('selected_item_name').innerHTML = `
+        <strong>${item.name}</strong> - ${item.category} 
+        (${item.hostel_name}) - ${item.quantity} ${item.unit} available
+    `;
+    document.getElementById('selected_item').style.display = 'block';
+    
+    // Auto-fill hostel if not selected
+    const hostelSelect = document.getElementById('hostel_id');
+    if (!hostelSelect.value) {
+        hostelSelect.value = item.hostel_id;
+    }
+}
+
+// Clear selection
+function clearSelection() {
+    document.getElementById('inventory_id').value = '';
+    document.getElementById('selected_item').style.display = 'none';
+    document.getElementById('item_search').value = '';
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#item_search') && !e.target.closest('#search_results')) {
+        document.getElementById('search_results').style.display = 'none';
+    }
+});
+
+// Form validation
+document.getElementById('usageForm').addEventListener('submit', function(e) {
+    const inventoryId = document.getElementById('inventory_id').value;
+    if (!inventoryId) {
+        e.preventDefault();
+        alert('Please select an item from the search results');
+        return false;
+    }
+});
+</script>
+
+<style>
+#search_results .list-group-item {
+    cursor: pointer;
+}
+
+#search_results .list-group-item:hover {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

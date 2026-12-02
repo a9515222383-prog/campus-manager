@@ -104,7 +104,7 @@
         <div class="row g-2 mb-3">
           <div class="col-4">
             <div class="text-center p-2 bg-light rounded">
-              <div class="fw-bold">{{ hostel.buildings|length }}</div>
+              <div class="fw-bold">{{ hostel.buildings.count() if hostel.buildings else 0 }}</div>
               <div class="text-muted small">Buildings</div>
             </div>
           </div>

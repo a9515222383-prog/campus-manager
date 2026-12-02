@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Bill Details - {{ bill.student.user.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-receipt"></i> Mess Bill Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Student Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Student Information</h5>
+                            <p class="mb-1"><strong>Name:</strong> {{ bill.student.user.full_name }}</p>
+                            <p class="mb-1"><strong>Email:</strong> {{ bill.student.user.email }}</p>
+                            <p class="mb-1"><strong>Student ID:</strong> {{ bill.student.student_id }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h5>Bill Information</h5>
+                            <p class="mb-1"><strong>Billing Month:</strong> {{ bill.billing_month.strftime('%B %Y') }}</p>
+                            <p class="mb-1"><strong>Generated:</strong> {{ bill.generated_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                            <p class="mb-1">
+                                <strong>Status:</strong>
+                                {% if bill.status == 'draft' %}
+                                <span class="badge bg-secondary">Draft</span>
+                                {% elif bill.status == 'finalized' %}
+                                <span class="badge bg-success">Finalized</span>
+                                {% elif bill.status == 'invoiced' %}
+                                <span class="badge bg-primary">Invoiced</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Meal Details -->
+                    <h5 class="mb-3">Meal Consumption</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Meal Type</th>
+                                    <th class="text-center">Count</th>
+                                    <th class="text-end">Rate (₹)</th>
+                                    <th class="text-end">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-sunrise"></i> Breakfast</td>
+                                    <td class="text-center">{{ bill.breakfast_count }}</td>
+                                    <td class="text-end">{{ (bill.breakfast_rate / 100)|int }}</td>
+                                    <td class="text-end">{{ ((bill.breakfast_count * bill.breakfast_rate) / 100)|int }}</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-sun"></i> Lunch</td>
+                                    <td class="text-center">{{ bill.lunch_count }}</td>
+                                    <td class="text-end">{{ (bill.lunch_rate / 100)|int }}</td>
+                                    <td class="text-end">{{ ((bill.lunch_count * bill.lunch_rate) / 100)|int }}</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-moon-stars"></i> Dinner</td>
+                                    <td class="text-center">{{ bill.dinner_count }}</td>
+                                    <td class="text-end">{{ (bill.dinner_rate / 100)|int }}</td>
+                                    <td class="text-end">{{ ((bill.dinner_count * bill.dinner_rate) / 100)|int }}</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-cup-hot"></i> Snacks</td>
+                                    <td class="text-center">{{ bill.snacks_count }}</td>
+                                    <td class="text-end">{{ (bill.snacks_rate / 100)|int }}</td>
+                                    <td class="text-end">{{ ((bill.snacks_count * bill.snacks_rate) / 100)|int }}</td>
+                                </tr>
+                                <tr class="table-active">
+                                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                                    <td class="text-end"><strong>₹{{ (bill.total_amount / 100)|int }}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Summary</h6>
+                                    <p class="mb-1">Total Meals: <strong>{{ bill.total_meals }}</strong></p>
+                                    <p class="mb-0">Total Amount: <strong class="text-success">₹{{ (bill.total_amount / 100)|int }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                        {% if bill.notes %}
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Notes</h6>
+                                    <p class="mb-0">{{ bill.notes }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 d-flex justify-content-between">
+                        <a href="{{ url_for('mess.bill_list') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Bills
+                        </a>
+                        <div>
+                            <button onclick="window.print()" class="btn btn-outline-primary">
+                                <i class="bi bi-printer"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .card-header { display: none !important; }
+}
+</style>
+{% endblock %}

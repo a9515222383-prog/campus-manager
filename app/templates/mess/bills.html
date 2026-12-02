@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Mess Bills{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="bi bi-receipt"></i> Mess Bills</h2>
+                    <p class="text-muted">View and manage student mess bills</p>
+                </div>
+                <div>
+                    {% if current_user.has_permission('mess.manage') %}
+                    <a href="{{ url_for('mess.bill_generate') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Generate Bills
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Filter Bills</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Status</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="finalized" {% if status == 'finalized' %}selected{% endif %}>Finalized</option>
+                        <option value="invoiced" {% if status == 'invoiced' %}selected{% endif %}>Invoiced</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bills Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Bills List</h5>
+        </div>
+        <div class="card-body">
+            {% if bills.items %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student</th>
+                            <th>Billing Month</th>
+                            <th>Meals</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Generated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in bills.items %}
+                        <tr>
+                            <td>
+                                <strong>{{ bill.student.user.full_name }}</strong><br>
+                                <small class="text-muted">{{ bill.student.user.email }}</small>
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar"></i>
+                                {{ bill.billing_month.strftime('%B %Y') }}
+                            </td>
+                            <td>
+                                <small>
+                                    <span class="badge bg-info">B: {{ bill.breakfast_count }}</span>
+                                    <span class="badge bg-success">L: {{ bill.lunch_count }}</span>
+                                    <span class="badge bg-warning text-dark">D: {{ bill.dinner_count }}</span>
+                                    <span class="badge bg-secondary">S: {{ bill.snacks_count }}</span>
+                                </small><br>
+                                <small class="text-muted">Total: {{ bill.total_meals }} meals</small>
+                            </td>
+                            <td>
+                                <strong class="text-success">₹{{ (bill.total_amount / 100)|int }}</strong>
+                            </td>
+                            <td>
+                                {% if bill.status == 'draft' %}
+                                <span class="badge bg-secondary">Draft</span>
+                                {% elif bill.status == 'finalized' %}
+                                <span class="badge bg-success">Finalized</span>
+                                {% elif bill.status == 'invoiced' %}
+                                <span class="badge bg-primary">Invoiced</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ bill.generated_at.strftime('%d %b %Y') }}
+                                </small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('mess.bill_detail', id=bill.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if bills.pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not bills.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('mess.bill_list', page=bills.prev_num, status=status) if bills.has_prev else '#' }}">
+                            Previous
+                        </a>
+                    </li>
+                    
+                    {% for page_num in bills.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == bills.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('mess.bill_list', page=page_num, status=status) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not bills.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('mess.bill_list', page=bills.next_num, status=status) if bills.has_next else '#' }}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No bills found.
+                {% if current_user.has_permission('mess.manage') %}
+                <a href="{{ url_for('mess.bill_generate') }}" class="alert-link">Generate bills now</a>.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

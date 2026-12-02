@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Sports Facilities{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="bi bi-building"></i> Sports Facilities</h2>
+                    <p class="text-muted">View all available sports facilities</p>
+                </div>
+                <div>
+                    {% if current_user.has_permission('sports.manage') %}
+                    <a href="{{ url_for('sports.facility_create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Facility
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('sports.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Sports Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Facilities List -->
+    {% if facilities %}
+    <div class="row">
+        {% for facility in facilities %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 {% if not facility.is_active %}border-secondary{% else %}border-primary{% endif %}">
+                <div class="card-header {% if facility.is_active %}bg-primary{% else %}bg-secondary{% endif %} text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-geo-alt-fill"></i> {{ facility.name }}
+                        </h5>
+                        {% if not facility.is_active %}
+                        <span class="badge bg-warning text-dark">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <span class="badge bg-info me-2">{{ facility.facility_type|title }}</span>
+                        <span class="badge bg-success">{{ facility.sport_type }}</span>
+                    </div>
+                    
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-people text-primary"></i>
+                            <strong>Capacity:</strong> {{ facility.capacity }} people
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-clock text-primary"></i>
+                            <strong>Hours:</strong> 
+                            {{ facility.opens_at.strftime('%I:%M %p') if facility.opens_at else 'N/A' }} - 
+                            {{ facility.closes_at.strftime('%I:%M %p') if facility.closes_at else 'N/A' }}
+                        </li>
+                        {% if facility.description %}
+                        <li class="mb-2">
+                            <i class="bi bi-info-circle text-primary"></i>
+                            <strong>Details:</strong>
+                            <p class="text-muted small mb-0">{{ facility.description[:100] }}{% if facility.description|length > 100 %}...{% endif %}</p>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    
+                    {% if facility.is_open_now %}
+                    <div class="alert alert-success py-2 mb-2">
+                        <i class="bi bi-check-circle"></i> <strong>Open Now</strong>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-secondary py-2 mb-2">
+                        <i class="bi bi-x-circle"></i> <strong>Closed</strong>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if current_user.student_profile and facility.is_active %}
+                        <a href="{{ url_for('sports.book') }}?facility={{ facility.id }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Book Now
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">
+                            {% if not facility.is_active %}Inactive{% else %}Login as student to book{% endif %}
+                        </span>
+                        {% endif %}
+                        
+                        {% if current_user.has_permission('sports.manage') %}
+                        <span class="badge bg-info">Admin Access</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> No sports facilities available at the moment.
+        {% if current_user.has_permission('sports.manage') %}
+        <br><br>
+        <a href="{{ url_for('sports.facility_create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add First Facility
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

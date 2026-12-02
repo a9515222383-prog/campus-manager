@@ -6,7 +6,8 @@ from app.gate_pass.forms import GatePassRequestForm, GatePassReviewForm, QRScanF
 from app.gate_pass import services
 from app.models.gate_pass import GatePass
 from app.models.student import StudentProfile
-from datetime import datetime, timezone
+from datetime import datetime
+from app.extensions import csrf
 
 
 def require_permission(perm: str):
@@ -15,7 +16,13 @@ def require_permission(perm: str):
         @wraps(f)
         @login_required
         def decorated_function(*args, **kwargs):
+            # Check if this is an API/AJAX request
+            is_api_request = request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            
             if not current_user.has_permission(perm):
+                if is_api_request or request.path.startswith('/gate-pass/scan/'):
+                    # Return JSON error for API requests
+                    return jsonify({"success": False, "message": "Permission denied"}), 403
                 flash("You do not have permission to access this page.", "danger")
                 return redirect(url_for("main.dashboard"))
             return f(*args, **kwargs)
@@ -198,77 +205,66 @@ def scan():
 
 @gate_pass_bp.route("/scan/exit", methods=["POST"])
 @require_permission("gate_pass.scan")
+@csrf.exempt
 def scan_exit():
     """Record exit via QR scan or OTP"""
-    form = QRScanForm()
+    # Get QR code from form data
+    qr_code = request.form.get('qr_code', '').strip()
     
-    if form.validate_on_submit():
-        try:
-            gate_pass = services.scan_exit(form.qr_code.data, current_user.id)
-            return jsonify({
-                "success": True,
-                "message": "Exit recorded successfully",
-                "student": gate_pass.student.user.full_name,
-                "destination": gate_pass.destination,
-                "expected_return": gate_pass.expected_return_date.strftime("%d %b %Y %I:%M %p"),
-                "otp_code": gate_pass.otp_code or ""  # Add OTP code for entry
-            })
-        except ValueError as e:
-            return jsonify({"success": False, "message": str(e)}), 400
-        except Exception as e:
-            return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
+    if not qr_code:
+        return jsonify({"success": False, "message": "QR code or OTP is required"}), 400
     
-    # Return form errors if validation failed
-    errors = []
-    for field, field_errors in form.errors.items():
-        for error in field_errors:
-            errors.append(f"{field}: {error}")
+    if len(qr_code) < 6 or len(qr_code) > 64:
+        return jsonify({"success": False, "message": "Invalid QR code or OTP format"}), 400
     
-    return jsonify({"success": False, "message": "Validation error: " + "; ".join(errors) if errors else "Invalid request"}), 400
+    try:
+        gate_pass = services.scan_exit(qr_code, current_user.id)
+        return jsonify({
+            "success": True,
+            "message": "Exit recorded successfully",
+            "student": gate_pass.student.user.full_name,
+            "destination": gate_pass.destination,
+            "expected_return": gate_pass.expected_return_date.strftime("%d %b %Y %I:%M %p"),
+            "otp_code": gate_pass.otp_code or ""  # Add OTP code for entry
+        })
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
 
 
 @gate_pass_bp.route("/scan/entry", methods=["POST"])
 @require_permission("gate_pass.scan")
+@csrf.exempt
 def scan_entry():
     """Record entry via QR scan or OTP"""
-    form = QRScanForm()
+    # Get QR code from form data
+    qr_code = request.form.get('qr_code', '').strip()
     
-    if form.validate_on_submit():
-        try:
-            gate_pass = services.scan_entry(form.qr_code.data, current_user.id)
-            
-            # Check if overdue (ensure both datetimes are timezone-aware)
-            entry_time = gate_pass.entry_time
-            expected_return = gate_pass.expected_return_date
-            
-            # Ensure both have timezone info for comparison
-            if entry_time.tzinfo is None:
-                entry_time = entry_time.replace(tzinfo=timezone.utc)
-            if expected_return.tzinfo is None:
-                expected_return = expected_return.replace(tzinfo=timezone.utc)
-            
-            was_overdue = entry_time > expected_return
-            
-            return jsonify({
-                "success": True,
-                "message": "Entry recorded successfully",
-                "student": gate_pass.student.user.full_name,
-                "was_overdue": was_overdue,
-                "exit_time": gate_pass.exit_time.strftime("%d %b %Y %I:%M %p"),
-                "entry_time": gate_pass.entry_time.strftime("%d %b %Y %I:%M %p")
-            })
-        except ValueError as e:
-            return jsonify({"success": False, "message": str(e)}), 400
-        except Exception as e:
-            return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
+    if not qr_code:
+        return jsonify({"success": False, "message": "QR code or OTP is required"}), 400
     
-    # Return form errors if validation failed
-    errors = []
-    for field, field_errors in form.errors.items():
-        for error in field_errors:
-            errors.append(f"{field}: {error}")
+    if len(qr_code) < 6 or len(qr_code) > 64:
+        return jsonify({"success": False, "message": "Invalid QR code or OTP format"}), 400
     
-    return jsonify({"success": False, "message": "Validation error: " + "; ".join(errors) if errors else "Invalid request"}), 400
+    try:
+        gate_pass = services.scan_entry(qr_code, current_user.id)
+        
+        # Check if overdue (compare without timezone complexity)
+        was_overdue = gate_pass.entry_time > gate_pass.expected_return_date
+        
+        return jsonify({
+            "success": True,
+            "message": "Entry recorded successfully",
+            "student": gate_pass.student.user.full_name,
+            "was_overdue": was_overdue,
+            "exit_time": gate_pass.exit_time.strftime("%d %b %Y %I:%M %p"),
+            "entry_time": gate_pass.entry_time.strftime("%d %b %Y %I:%M %p")
+        })
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"success": False, "message": f"Error: {str(e)}"}), 500
 
 
 # ============ API Routes ============

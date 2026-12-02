@@ -156,3 +156,37 @@ class MessInventory(db.Model):
     def needs_reorder(self):
         """Check if item is below reorder level."""
         return self.quantity <= self.reorder_level
+
+
+class MessDailyUsage(db.Model):
+    """Daily usage tracking for mess inventory items."""
+    __tablename__ = "mess_daily_usage"
+
+    id = db.Column(db.Integer, primary_key=True)
+    inventory_id = db.Column(db.Integer, db.ForeignKey("mess_inventory.id"), nullable=False)
+    hostel_id = db.Column(db.Integer, db.ForeignKey("hostels.id"), nullable=False)
+    
+    usage_date = db.Column(db.Date, nullable=False, default=date.today)
+    meal_type = db.Column(db.String(20), nullable=True)  # breakfast, lunch, dinner, snacks (optional)
+    
+    quantity_used = db.Column(db.Float, nullable=False, default=0)
+    unit = db.Column(db.String(20), nullable=False)
+    
+    purpose = db.Column(db.String(100), nullable=True)  # cooking, serving, wastage, etc.
+    notes = db.Column(db.Text, nullable=True)
+    
+    recorded_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    recorded_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    
+    # Relationships
+    inventory_item = db.relationship("MessInventory", backref="daily_usage")
+    hostel = db.relationship("Hostel", backref="mess_daily_usage")
+    recorder = db.relationship("User", backref="recorded_usage")
+    
+    def __repr__(self):
+        return f"<MessDailyUsage {self.inventory_item.item_name} - {self.usage_date}>"
+    
+    @property
+    def recorded_time_display(self):
+        """Return formatted local time for display."""
+        return self.recorded_at.strftime('%I:%M %p')

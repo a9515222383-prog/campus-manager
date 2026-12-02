@@ -46,6 +46,17 @@
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar .nav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.sidebar .nav-item {
+  width: 100%;
 }
 
 .sidebar-link {
@@ -53,6 +64,9 @@
   transition: background var(--transition-speed);
   font-size: 0.875rem;
   padding: 0.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 
 .sidebar-link:hover,
@@ -67,6 +81,26 @@
   color: #6c757d;
   padding: 0.25rem 0.75rem;
   display: block;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Smooth scrollbar for sidebar */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* ─── Stat Cards ──────────────────────────────────────────────── */

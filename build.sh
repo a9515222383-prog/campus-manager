@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
-# exit on error
-set -o errexit
+# Build script for Render.com deployment
+
+set -o errexit  # Exit on error
+
+echo "🔧 Starting build process..."
+
+# Upgrade pip
+echo "📦 Upgrading pip..."
+pip install --upgrade pip
 
 # Install dependencies
-pip install --upgrade pip
+echo "📦 Installing dependencies..."
 pip install -r requirements.txt
 
-# Create instance directory if it doesn't exist
-mkdir -p instance
+# Run database migrations
+echo "🗄️ Running database migrations..."
+flask db upgrade
 
-# Initialize database
-python << END
-from app import create_app, db
-from app.models import *
+# Create initial data (if script exists)
+echo "👤 Creating initial data..."
+if [ -f "create_initial_data.py" ]; then
+    python create_initial_data.py || echo "⚠️ Initial data creation skipped or already exists"
+fi
 
-app = create_app('production')
-with app.app_context():
-    db.create_all()
-    print('✅ Database tables created successfully!')
-END
-
-echo "✅ Build completed successfully!"
+echo "✅ Build complete!"
