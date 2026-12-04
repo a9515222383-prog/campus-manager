@@ -68,7 +68,57 @@ def create_app(config_name='development'):
     app.register_blueprint(mess_bp)
     app.register_blueprint(complaints_bp)
     
-    # DON'T initialize database here - let it happen on first request
-    # This prevents blocking startup on Render
+    # Initialize database on first request (lazy initialization)
+    if config_name == 'production':
+        @app.before_request
+        def init_db_once():
+            """Initialize database on first request only"""
+            if not hasattr(app, '_db_initialized'):
+                try:
+                    from sqlalchemy import text
+                    # Quick check - if users table exists, skip
+                    db.session.execute(text("SELECT 1 FROM users LIMIT 1"))
+                    app._db_initialized = True
+                except Exception:
+                    # Tables don't exist, create them
+                    try:
+                        from app.models import Role, User
+                        from bcrypt import hashpw, gensalt
+                        
+                        db.create_all()
+                        db.session.commit()
+                        
+                        # Create roles
+                        roles_data = [
+                            {'name': 'admin', 'display_name': 'Administrator'},
+                            {'name': 'warden', 'display_name': 'Warden'},
+                            {'name': 'gate_security', 'display_name': 'Gate Security'},
+                            {'name': 'mess_manager', 'display_name': 'Mess Manager'},
+                            {'name': 'sports_incharge', 'display_name': 'Sports Incharge'},
+                            {'name': 'student', 'display_name': 'Student'},
+                        ]
+                        
+                        roles = {}
+                        for rd in roles_data:
+                            role = Role(name=rd['name'], display_name=rd['display_name'], is_system_role=True)
+                            db.session.add(role)
+                            roles[rd['name']] = role
+                        db.session.commit()
+                        
+                        # Create admin user
+                        admin = User(
+                            email='admin@hostelos.com', username='admin',
+                            password_hash=hashpw(b'admin123', gensalt()).decode('utf-8'),
+                            first_name='Admin', last_name='User', phone='1234567890',
+                            is_active=True, is_verified=True
+                        )
+                        admin.roles.append(roles['admin'])
+                        db.session.add(admin)
+                        db.session.commit()
+                        
+                        app._db_initialized = True
+                    except Exception as e:
+                        print(f"DB init error: {e}")
+                        app._db_initialized = True  # Don't retry every request
     
     return app

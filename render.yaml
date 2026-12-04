@@ -9,7 +9,7 @@ services:
     region: singapore  # Closest to India
     plan: free  # Free tier
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: bash -c "python fix_database.py && gunicorn -w 2 --bind 0.0.0.0:$PORT --timeout 120 --log-level debug wsgi:app"
+    startCommand: gunicorn -w 2 --bind 0.0.0.0:$PORT --timeout 300 --log-level debug wsgi:app
     healthCheckPath: /auth/login
     autoDeploy: true
     envVars:
