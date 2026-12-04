@@ -112,9 +112,14 @@ class User(UserMixin, db.Model):
     def get_primary_role(self) -> str:
         """Return the highest-priority role name."""
         priority = [
-            "super_admin", "hostel_admin", "warden", "security",
-            "accountant", "mess_manager", "sports_manager",
-            "maintenance_staff", "student", "parent", "auditor",
+            "admin",
+            "warden",
+            "gate_security",
+            "mess_manager",
+            "sports_incharge",
+            "maintenance",
+            "student",
+            "parent",
         ]
         for name in priority:
             if self.has_role(name):
