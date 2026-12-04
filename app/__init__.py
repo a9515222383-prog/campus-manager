@@ -53,7 +53,7 @@ def create_app(config_name='development'):
     from app.auth import auth_bp
     from app.main import main_bp
     from app.admin import admin_bp
-    from app.student import student_bp
+    from app.students import student_bp
     from app.gate_pass import gate_pass_bp
     from app.sports import sports_bp
     from app.mess import mess_bp
