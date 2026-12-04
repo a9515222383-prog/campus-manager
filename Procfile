@@ -1,1 +1,1 @@
-web: bash build.sh && gunicorn -w 4 -b 0.0.0.0:$PORT "app:create_app('production')"
+web: python fix_database.py; python fix_roles_display_name.py; gunicorn -w 4 -b 0.0.0.0:$PORT "app:create_app('production')" --timeout 120
