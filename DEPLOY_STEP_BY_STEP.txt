@@ -1,0 +1,152 @@
+═══════════════════════════════════════════════════════════════
+  DEPLOY TO FLY.IO - COPY & PASTE THESE COMMANDS ONE BY ONE
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Open PowerShell (Right-click > Run as Administrator)
+
+STEP 2: Navigate to project folder
+───────────────────────────────────────────────────────────────
+cd "c:\Users\rames\OneDrive\Desktop\B-Tech Projects\Chowdary 3"
+───────────────────────────────────────────────────────────────
+
+STEP 3: Add flyctl to PATH
+───────────────────────────────────────────────────────────────
+$env:Path += ";$env:USERPROFILE\.fly\bin"
+───────────────────────────────────────────────────────────────
+
+STEP 4: Login to Fly.io (will open browser)
+───────────────────────────────────────────────────────────────
+flyctl auth login
+───────────────────────────────────────────────────────────────
+→ Browser will open
+→ Sign in with Google/GitHub or create account
+→ Add credit card (required, but won't charge in free tier)
+→ Come back to PowerShell after login success
+
+STEP 5: Create PostgreSQL Database
+───────────────────────────────────────────────────────────────
+flyctl postgres create --name campus-manager-db --region sin --initial-cluster-size 1
+───────────────────────────────────────────────────────────────
+When asked:
+→ "Select configuration": Choose "Development - Single node, 1x shared CPU, 256MB RAM, 1GB disk"
+→ Just press ENTER for default options
+→ Wait ~1 minute for database creation
+
+STEP 6: Launch App (DON'T deploy yet)
+───────────────────────────────────────────────────────────────
+flyctl launch --no-deploy
+───────────────────────────────────────────────────────────────
+When asked:
+→ "Choose an app name": Type "campus-manager" (or your preferred name)
+→ "Choose a region": Type "sin" (Singapore - closest to India)
+→ "Would you like to set up a Postgresql database?": Type "N" (we already did)
+→ "Would you like to set up an Upstash Redis database?": Type "N"
+→ "Would you like to deploy now?": Type "N"
+
+STEP 7: Attach Database to App
+───────────────────────────────────────────────────────────────
+flyctl postgres attach campus-manager-db --app campus-manager
+───────────────────────────────────────────────────────────────
+→ Wait ~10 seconds
+
+STEP 8: Set Secret Key
+───────────────────────────────────────────────────────────────
+flyctl secrets set SECRET_KEY="hostel-campus-manager-secret-key-2025-prod-xyz123" --app campus-manager
+───────────────────────────────────────────────────────────────
+→ Wait ~5 seconds
+
+STEP 9: Set Email Password
+───────────────────────────────────────────────────────────────
+flyctl secrets set MAIL_PASSWORD="bskWqvs83Dz34hj" --app campus-manager
+───────────────────────────────────────────────────────────────
+→ Wait ~5 seconds
+
+STEP 10: DEPLOY! 🚀
+───────────────────────────────────────────────────────────────
+flyctl deploy
+───────────────────────────────────────────────────────────────
+→ This will take 2-4 minutes
+→ You'll see: Building image, Pushing image, Deploying, Health checks
+→ Wait for "v0 deployed successfully"
+
+STEP 11: Check if it's running
+───────────────────────────────────────────────────────────────
+flyctl status
+───────────────────────────────────────────────────────────────
+→ Should show: Status = running
+
+STEP 12: View logs (check for database init)
+───────────────────────────────────────────────────────────────
+flyctl logs
+───────────────────────────────────────────────────────────────
+→ Look for: "✅ Database initialized successfully!"
+
+STEP 13: Open in browser
+───────────────────────────────────────────────────────────────
+flyctl open
+───────────────────────────────────────────────────────────────
+→ Your app will open automatically!
+
+═══════════════════════════════════════════════════════════════
+  LOGIN CREDENTIALS
+═══════════════════════════════════════════════════════════════
+
+After deployment, login at: /auth/login
+
+Admin:          admin@hostelos.com / admin123
+Warden:         warden@hostelos.com / warden123
+Gate Security:  security@hostelos.com / security123
+Mess Manager:   mess@hostelos.com / mess123
+Sports:         sports@hostelos.com / sports123
+
+═══════════════════════════════════════════════════════════════
+  TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+If deployment fails:
+
+1. Check logs:
+   flyctl logs
+
+2. Check status:
+   flyctl status
+
+3. Restart app:
+   flyctl apps restart campus-manager
+
+4. If build fails, try again:
+   flyctl deploy
+
+5. If database connection fails:
+   flyctl postgres attach campus-manager-db --app campus-manager
+
+6. Start over (delete everything):
+   flyctl apps destroy campus-manager
+   flyctl postgres destroy campus-manager-db
+   (Then start from STEP 5)
+
+═══════════════════════════════════════════════════════════════
+  USEFUL COMMANDS AFTER DEPLOYMENT
+═══════════════════════════════════════════════════════════════
+
+View real-time logs:
+flyctl logs
+
+SSH into container:
+flyctl ssh console
+
+Scale to 1GB memory (for more students):
+flyctl scale memory 1024
+
+Add more machines (horizontal scaling):
+flyctl scale count 2
+
+Check metrics:
+flyctl metrics
+
+Restart app:
+flyctl apps restart campus-manager
+
+═══════════════════════════════════════════════════════════════
+
+START NOW: Copy STEP 2 command and paste in PowerShell!

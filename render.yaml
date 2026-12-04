@@ -6,11 +6,12 @@ services:
   - type: web
     name: campus-manager
     env: python
-    region: singapore  # Change to your preferred region
+    region: singapore  # Closest to India
     plan: free  # Free tier
-    buildCommand: bash build.sh
-    startCommand: gunicorn -w 4 -b 0.0.0.0:$PORT "app:create_app('production')"
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT "app:create_app('production')" --timeout 120 --log-level info --preload
     healthCheckPath: /auth/login
+    autoDeploy: true
     envVars:
       - key: FLASK_ENV
         value: production
@@ -22,6 +23,20 @@ services:
           property: connectionString
       - key: PYTHON_VERSION
         value: 3.11.0
+      - key: MAIL_SERVER
+        value: smtp-relay.brevo.com
+      - key: MAIL_PORT
+        value: 587
+      - key: MAIL_USE_TLS
+        value: True
+      - key: MAIL_USERNAME
+        value: avinash1223ra@gmail.com
+      - key: MAIL_PASSWORD
+        value: bskWqvs83Dz34hj
+      - key: MAIL_DEFAULT_SENDER
+        value: avinash1223ra@gmail.com
+      - key: MAIL_SUPPRESS_SEND
+        value: True
 
 databases:
   # PostgreSQL Database
