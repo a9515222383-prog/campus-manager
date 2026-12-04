@@ -13,14 +13,8 @@ pip install --upgrade pip
 echo "📦 Installing dependencies..."
 pip install -r requirements.txt
 
-# Run database migrations
-echo "🗄️ Running database migrations..."
-flask db upgrade
-
-# Create initial data (if script exists)
-echo "👤 Creating initial data..."
-if [ -f "create_initial_data.py" ]; then
-    python create_initial_data.py || echo "⚠️ Initial data creation skipped or already exists"
-fi
+# Initialize database (will check if already initialized)
+echo "🗄️  Initializing database..."
+python init_db.py || echo "⚠️  Database initialization skipped (already exists)"
 
 echo "✅ Build complete!"

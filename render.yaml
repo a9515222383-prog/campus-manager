@@ -4,7 +4,7 @@
 services:
   # Web Service (Flask Application)
   - type: web
-    name: hostel-management-system
+    name: campus-manager
     env: python
     region: singapore  # Change to your preferred region
     plan: free  # Free tier
