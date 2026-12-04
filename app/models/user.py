@@ -35,7 +35,7 @@ class Role(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True, nullable=False)
-    display_name = db.Column(db.String(100), nullable=False)
+    display_name = db.Column(db.String(100), nullable=True)  # Made nullable to support old data
     description = db.Column(db.String(255))
     is_system_role = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
@@ -77,8 +77,8 @@ class User(UserMixin, db.Model):
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
                            onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
-    # Relationships - PERFORMANCE OPTIMIZED with joinedload
-    roles = db.relationship("Role", secondary=UserRole, backref="users", lazy="joined")  # Changed from selectin to joined for better performance
+    # Relationships
+    roles = db.relationship("Role", secondary=UserRole, backref="users", lazy="selectin")
 
     @property
     def full_name(self):
