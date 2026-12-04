@@ -59,7 +59,7 @@ class User(UserMixin, db.Model):
     first_name = db.Column(db.String(80), nullable=False)
     last_name = db.Column(db.String(80), nullable=False)
     phone = db.Column(db.String(20))
-    is_active = db.Column(db.Boolean, default=False, nullable=False)
+    is_active = db.Column(db.Boolean, default=False, nullable=False, index=True)  # Added index for performance
     is_verified = db.Column(db.Boolean, default=False, nullable=False)
     avatar = db.Column(db.String(255))
 
@@ -77,8 +77,8 @@ class User(UserMixin, db.Model):
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
                            onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
-    # Relationships
-    roles = db.relationship("Role", secondary=UserRole, backref="users", lazy="selectin")
+    # Relationships - PERFORMANCE OPTIMIZED with joinedload
+    roles = db.relationship("Role", secondary=UserRole, backref="users", lazy="joined")  # Changed from selectin to joined for better performance
 
     @property
     def full_name(self):

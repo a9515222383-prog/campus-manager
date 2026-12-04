@@ -29,6 +29,8 @@ def authenticate_user(email: str, password: str, remember: bool = False):
     Returns (user, error_message).
     On success: logs the user in and returns (user, None).
     On failure: returns (None, reason).
+    
+    PERFORMANCE OPTIMIZED: Single database commit per login
     """
     user = User.query.filter_by(email=email.lower().strip()).first()
 
@@ -49,23 +51,29 @@ def authenticate_user(email: str, password: str, remember: bool = False):
         user.failed_login_attempts += 1
         if user.failed_login_attempts >= MAX_FAILED_ATTEMPTS:
             user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=LOCKOUT_MINUTES)
-            db.session.commit()
+            # Prepare audit log but don't commit yet
             audit(user.id, "account_locked", "Account locked after too many failed attempts")
+            # SINGLE COMMIT for both user update and audit
             db.session.commit()
             return None, f"Too many failed attempts. Account locked for {LOCKOUT_MINUTES} minutes."
+        # SINGLE COMMIT for failed attempt
         db.session.commit()
         return None, "Invalid email or password."
 
-    # Successful login
+    # Successful login - batch all updates
     user.failed_login_attempts = 0
     user.locked_until = None
     user.last_login_at = datetime.now(timezone.utc)
     user.last_login_ip = request.remote_addr
-    db.session.commit()
-
-    login_user(user, remember=remember)
+    
+    # Prepare audit log
     audit(user.id, "login", "User logged in successfully")
+    
+    # SINGLE COMMIT for all updates (user + audit)
     db.session.commit()
+    
+    # Login user (no DB write needed)
+    login_user(user, remember=remember)
 
     return user, None
 
