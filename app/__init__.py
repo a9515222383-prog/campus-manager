@@ -53,7 +53,7 @@ def create_app(config_name='development'):
     from app.auth import auth_bp
     from app.main import main_bp
     from app.admin import admin_bp
-    from app.students import student_bp
+    from app.students import students_bp
     from app.gate_pass import gate_pass_bp
     from app.sports import sports_bp
     from app.mess import mess_bp
@@ -62,7 +62,7 @@ def create_app(config_name='development'):
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
-    app.register_blueprint(student_bp)
+    app.register_blueprint(students_bp)
     app.register_blueprint(gate_pass_bp)
     app.register_blueprint(sports_bp)
     app.register_blueprint(mess_bp)
