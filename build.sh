@@ -17,4 +17,8 @@ pip install -r requirements.txt
 echo "🗄️  Fixing database..."
 python fix_database.py || echo "⚠️  Database fix encountered issues but continuing..."
 
+# Fix roles display_name
+echo "🔧 Fixing roles..."
+python fix_roles_display_name.py || echo "⚠️  Roles fix skipped"
+
 echo "✅ Build complete!"
