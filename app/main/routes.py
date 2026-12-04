@@ -1,6 +1,12 @@
-from flask import redirect, url_for
+from flask import redirect, url_for, jsonify
 from flask_login import current_user
 from app.main import main_bp
+
+
+@main_bp.route("/health")
+def health_check():
+    """Simple health check endpoint that doesn't require database"""
+    return jsonify({"status": "healthy"}), 200
 
 
 @main_bp.route("/")

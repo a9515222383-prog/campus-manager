@@ -73,6 +73,11 @@ def create_app(config_name='development'):
         @app.before_request
         def init_db_once():
             """Initialize database on first request only"""
+            # Skip health check endpoint
+            from flask import request
+            if request.path == '/health':
+                return None
+                
             if not hasattr(app, '_db_initialized'):
                 try:
                     from sqlalchemy import text
