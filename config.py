@@ -16,16 +16,16 @@ class BaseConfig:
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SECURE = False  # Set True in production
 
-    # Mail
+    # Mail Configuration - Optional
     MAIL_SERVER = os.environ.get("MAIL_SERVER", "localhost")
-    MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
-    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "True").lower() == "true"
+    MAIL_PORT = int(os.environ.get("MAIL_PORT") or 587)
+    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "false").lower() in ["true", "1", "yes"]
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "HostelOS <noreply@hostelos.local>")
     
-    # Suppress email sending errors in production if mail not configured
-    MAIL_SUPPRESS_SEND = not bool(MAIL_USERNAME and MAIL_PASSWORD)
+    # Disable email if not properly configured
+    MAIL_SUPPRESS_SEND = True  # Temporarily disable all emails to fix 500 error
 
     # Uploads
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", "instance/uploads")

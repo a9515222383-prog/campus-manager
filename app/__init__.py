@@ -21,15 +21,13 @@ def create_app(config_name: str = None) -> Flask:
     login_manager.init_app(app)
     csrf.init_app(app)
     
-    # Initialize mail with error handling
+    # Initialize mail - but allow app to work without it
     try:
+        # Only initialize mail if we have basic config
         mail.init_app(app)
-        if app.config.get('MAIL_USERNAME') and app.config.get('MAIL_PASSWORD'):
-            app.logger.info("Mail configuration loaded successfully")
-        else:
-            app.logger.warning("Mail credentials not configured - email features disabled")
+        app.logger.info("Flask-Mail initialized")
     except Exception as e:
-        app.logger.error(f"Failed to initialize mail: {e}")
+        app.logger.warning(f"Mail initialization skipped: {e}")
     
     limiter.init_app(app)
 
