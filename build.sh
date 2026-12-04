@@ -13,8 +13,8 @@ pip install --upgrade pip
 echo "📦 Installing dependencies..."
 pip install -r requirements.txt
 
-# Initialize database (will check if already initialized)
-echo "🗄️  Initializing database..."
-python init_db.py || echo "⚠️  Database initialization skipped (already exists)"
+# Fix/Initialize database
+echo "🗄️  Fixing database..."
+python fix_database.py || echo "⚠️  Database fix encountered issues but continuing..."
 
 echo "✅ Build complete!"
