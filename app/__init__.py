@@ -20,7 +20,17 @@ def create_app(config_name: str = None) -> Flask:
     migrate.init_app(app, db)
     login_manager.init_app(app)
     csrf.init_app(app)
-    mail.init_app(app)
+    
+    # Initialize mail with error handling
+    try:
+        mail.init_app(app)
+        if app.config.get('MAIL_USERNAME') and app.config.get('MAIL_PASSWORD'):
+            app.logger.info("Mail configuration loaded successfully")
+        else:
+            app.logger.warning("Mail credentials not configured - email features disabled")
+    except Exception as e:
+        app.logger.error(f"Failed to initialize mail: {e}")
+    
     limiter.init_app(app)
 
     # Import all models so Alembic can detect them

@@ -96,7 +96,13 @@ def change_password():
 
 
 def _send_reset_email(email: str, token: str):
+    """Send password reset email - gracefully handle mail configuration errors"""
     try:
+        # Check if mail is configured
+        if not current_app.config.get('MAIL_USERNAME') or not current_app.config.get('MAIL_PASSWORD'):
+            current_app.logger.warning(f"Mail not configured - skipping reset email to {email}")
+            return
+        
         from flask_mail import Message
         from app.extensions import mail
         reset_url = url_for("auth.reset_password", token=token, _external=True)
@@ -106,5 +112,7 @@ def _send_reset_email(email: str, token: str):
             html=render_template("auth/email/reset_password.html", reset_url=reset_url),
         )
         mail.send(msg)
+        current_app.logger.info(f"Password reset email sent successfully to {email}")
     except Exception as e:
-        current_app.logger.warning(f"Failed to send reset email to {email}: {e}")
+        current_app.logger.error(f"Failed to send reset email to {email}: {e}")
+        # Don't raise - we don't want email errors to break the app

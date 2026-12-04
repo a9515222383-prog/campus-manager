@@ -18,11 +18,14 @@ class BaseConfig:
 
     # Mail
     MAIL_SERVER = os.environ.get("MAIL_SERVER", "localhost")
-    MAIL_PORT = int(os.environ.get("MAIL_PORT", 587))
+    MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
     MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "True").lower() == "true"
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "HostelOS <noreply@hostelos.local>")
+    
+    # Suppress email sending errors in production if mail not configured
+    MAIL_SUPPRESS_SEND = not bool(MAIL_USERNAME and MAIL_PASSWORD)
 
     # Uploads
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", "instance/uploads")
