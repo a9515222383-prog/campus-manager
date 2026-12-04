@@ -1,1 +1,1 @@
-web: gunicorn app:app
+web: bash build.sh && gunicorn -w 4 -b 0.0.0.0:$PORT "app:create_app('production')"
