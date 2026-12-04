@@ -76,6 +76,20 @@ def init_database():
         admin_user.roles.append(roles['admin'])
         db.session.add(admin_user)
         
+        # Create warden user
+        warden_user = User(
+            email='warden@hostelos.com',
+            username='warden',
+            password_hash=hashpw('warden123'.encode('utf-8'), gensalt()).decode('utf-8'),
+            first_name='Hostel',
+            last_name='Warden',
+            phone='9876543213',
+            is_active=True,
+            is_verified=True
+        )
+        warden_user.roles.append(roles['warden'])
+        db.session.add(warden_user)
+        
         # Create gate security user
         gate_user = User(
             email='security@hostelos.com',
@@ -146,9 +160,10 @@ def init_database():
         print("="*60)
         print("\n📝 Default Login Credentials:")
         print("-" * 60)
-        print("Admin:          admin@hostelos.com / admin123")
-        print("Gate Security:  security@hostelos.com / security123")
-        print("Mess Manager:   mess@hostelos.com / mess123")
+        print("Admin:           admin@hostelos.com / admin123")
+        print("Warden:          warden@hostelos.com / warden123")
+        print("Gate Security:   security@hostelos.com / security123")
+        print("Mess Manager:    mess@hostelos.com / mess123")
         print("Sports Incharge: sports@hostelos.com / sports123")
         print("-" * 60)
         print("\n⚠️  IMPORTANT: Change these passwords immediately after first login!")

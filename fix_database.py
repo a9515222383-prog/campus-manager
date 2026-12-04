@@ -37,9 +37,11 @@ def fix_database():
                 # Create roles
                 roles_data = [
                     {'name': 'admin', 'display_name': 'Administrator', 'description': 'System Administrator'},
+                    {'name': 'warden', 'display_name': 'Warden', 'description': 'Hostel Warden'},
                     {'name': 'gate_security', 'display_name': 'Gate Security', 'description': 'Gate Security Personnel'},
                     {'name': 'mess_manager', 'display_name': 'Mess Manager', 'description': 'Mess Manager'},
                     {'name': 'sports_incharge', 'display_name': 'Sports Incharge', 'description': 'Sports Incharge'},
+                    {'name': 'student', 'display_name': 'Student', 'description': 'Hostel Student'},
                 ]
                 
                 roles = {}
@@ -69,6 +71,20 @@ def fix_database():
                 )
                 admin.roles.append(roles['admin'])
                 db.session.add(admin)
+                
+                # Create warden user
+                warden = User(
+                    email='warden@hostelos.com',
+                    username='warden',
+                    password_hash=hashpw('warden123'.encode('utf-8'), gensalt()).decode('utf-8'),
+                    first_name='Hostel',
+                    last_name='Warden',
+                    phone='9876543213',
+                    is_active=True,
+                    is_verified=True
+                )
+                warden.roles.append(roles['warden'])
+                db.session.add(warden)
                 
                 # Create gate security
                 gate = User(
@@ -113,16 +129,17 @@ def fix_database():
                 db.session.add(sports)
                 
                 db.session.commit()
-                print("✅ Created 4 default users")
+                print("✅ Created 5 default users")
                 
                 print("\n" + "="*60)
                 print("✅ DATABASE FIXED SUCCESSFULLY!")
                 print("="*60)
                 print("\n📝 Login Credentials:")
-                print("Admin: admin@hostelos.com / admin123")
-                print("Gate: security@hostelos.com / security123")
-                print("Mess: mess@hostelos.com / mess123")
-                print("Sports: sports@hostelos.com / sports123")
+                print("Admin:   admin@hostelos.com / admin123")
+                print("Warden:  warden@hostelos.com / warden123")
+                print("Gate:    security@hostelos.com / security123")
+                print("Mess:    mess@hostelos.com / mess123")
+                print("Sports:  sports@hostelos.com / sports123")
                 print("="*60)
             else:
                 print(f"✅ Database already has {len(tables)} tables")
