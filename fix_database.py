@@ -44,10 +44,25 @@ try:
         
         if not tables or 'users' not in tables:
             print("⚠️  Tables don't exist. Creating all tables...")
-            db.create_all()
-            print("✅ Tables created successfully!")
             
+            # Import models first so SQLAlchemy knows about them
             from app.models import Role, User
+            
+            # Create all tables
+            db.create_all()
+            
+            # Verify tables were created
+            db.session.commit()  # Ensure creation is committed
+            inspector = db.inspect(db.engine)
+            tables_after = inspector.get_table_names()
+            print(f"✅ Tables created successfully! Found {len(tables_after)} tables")
+            
+            # Verify roles table exists
+            if 'roles' not in tables_after:
+                print("❌ ERROR: roles table was not created!")
+                print(f"Tables found: {', '.join(tables_after)}")
+                sys.exit(0)
+            
             from bcrypt import hashpw, gensalt
             
             print("\n👤 Creating initial roles and users...")
