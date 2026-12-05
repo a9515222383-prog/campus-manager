@@ -42,5 +42,8 @@ gunicorn==21.2.0
 # PostgreSQL (for production)
 psycopg2-binary==2.9.9
 
+# MySQL (for PythonAnywhere)
+mysqlclient==2.2.0
+
 # Environment Variables
 python-dotenv==1.0.0
