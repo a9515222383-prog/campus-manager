@@ -14,20 +14,25 @@ def login():
 
     form = LoginForm()
     if form.validate_on_submit():
-        user, error = authenticate_user(
-            email=form.email.data,
-            password=form.password.data,
-            remember=form.remember_me.data,
-        )
-        if error:
-            flash(error, "danger")
-            return render_template("auth/login.html", form=form)
+        try:
+            user, error = authenticate_user(
+                email=form.email.data,
+                password=form.password.data,
+                remember=form.remember_me.data,
+            )
+            if error:
+                flash(error, "danger")
+                return render_template("auth/login.html", form=form)
 
-        next_page = request.args.get("next")
-        # Validate next is a local path to prevent open redirects
-        if next_page and next_page.startswith("/") and not next_page.startswith("//"):
-            return redirect(next_page)
-        return redirect(url_for("main.dashboard"))
+            next_page = request.args.get("next")
+            # Validate next is a local path to prevent open redirects
+            if next_page and next_page.startswith("/") and not next_page.startswith("//"):
+                return redirect(next_page)
+            return redirect(url_for("main.dashboard"))
+        except Exception as e:
+            # Database not initialized - redirect to init-db
+            flash(f"Database error: {str(e)}. Please initialize the database first.", "danger")
+            return redirect(url_for("main.init_database"))
 
     return render_template("auth/login.html", form=form)
 
