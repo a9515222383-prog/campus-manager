@@ -6,7 +6,21 @@ from app.main import main_bp
 @main_bp.route("/health")
 def health_check():
     """Simple health check endpoint that doesn't require database"""
-    return jsonify({"status": "healthy"}), 200
+    import sys
+    import app
+    import app.extensions
+    
+    # Debug info to verify correct imports
+    db_from_app = getattr(app, 'db', None)
+    db_from_extensions = getattr(app.extensions, 'db', None)
+    
+    return jsonify({
+        "status": "healthy",
+        "python_version": sys.version,
+        "db_from_app": str(db_from_app),
+        "db_from_extensions": str(db_from_extensions),
+        "same_instance": db_from_app is db_from_extensions if (db_from_app and db_from_extensions) else False
+    }), 200
 
 
 @main_bp.route("/init-db")
