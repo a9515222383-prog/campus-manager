@@ -17,12 +17,24 @@ def init_database():
         from app.models import Role, User
         from bcrypt import hashpw, gensalt
         from sqlalchemy import text
+        import os
+        
+        # Create instance directory if it doesn't exist
+        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+        instance_dir = os.path.join(base_dir, '..', 'instance')
+        os.makedirs(instance_dir, exist_ok=True)
         
         # Check if already initialized
         try:
-            db.session.execute(text("SELECT 1 FROM users LIMIT 1"))
-            return jsonify({"status": "already_initialized", "message": "Database already has users"}), 200
+            result = db.session.execute(text("SELECT COUNT(*) FROM users")).scalar()
+            if result > 0:
+                return jsonify({
+                    "status": "already_initialized",
+                    "message": f"Database already has {result} users",
+                    "users": result
+                }), 200
         except:
+            # Tables don't exist yet, that's fine
             pass
         
         # Create all tables
@@ -41,34 +53,67 @@ def init_database():
         
         roles = {}
         for rd in roles_data:
-            role = Role(name=rd['name'], display_name=rd['display_name'], description=rd.get('description', ''), is_system_role=True)
+            role = Role(
+                name=rd['name'],
+                display_name=rd['display_name'],
+                description=rd.get('description', ''),
+                is_system_role=True
+            )
             db.session.add(role)
             roles[rd['name']] = role
         db.session.commit()
         
-        # Create admin user
-        admin = User(
-            email='admin@hostelos.com',
-            username='admin',
-            password_hash=hashpw(b'admin123', gensalt()).decode('utf-8'),
-            first_name='Admin',
-            last_name='User',
-            phone='1234567890',
-            is_active=True,
-            is_verified=True
-        )
-        admin.roles.append(roles['admin'])
-        db.session.add(admin)
+        # Create default users
+        users_data = [
+            {'email': 'admin@hostelos.com', 'username': 'admin', 'password': 'admin123', 
+             'first_name': 'Admin', 'last_name': 'User', 'phone': '1234567890', 'role': 'admin'},
+            {'email': 'warden@hostelos.com', 'username': 'warden', 'password': 'warden123',
+             'first_name': 'Warden', 'last_name': 'User', 'phone': '9876543213', 'role': 'warden'},
+            {'email': 'security@hostelos.com', 'username': 'security', 'password': 'security123',
+             'first_name': 'Security', 'last_name': 'User', 'phone': '9876543210', 'role': 'gate_security'},
+            {'email': 'mess@hostelos.com', 'username': 'mess', 'password': 'mess123',
+             'first_name': 'Mess', 'last_name': 'Manager', 'phone': '9876543211', 'role': 'mess_manager'},
+            {'email': 'sports@hostelos.com', 'username': 'sports', 'password': 'sports123',
+             'first_name': 'Sports', 'last_name': 'Incharge', 'phone': '9876543212', 'role': 'sports_incharge'},
+        ]
+        
+        for user_data in users_data:
+            user = User(
+                email=user_data['email'],
+                username=user_data['username'],
+                password_hash=hashpw(user_data['password'].encode('utf-8'), gensalt()).decode('utf-8'),
+                first_name=user_data['first_name'],
+                last_name=user_data['last_name'],
+                phone=user_data['phone'],
+                is_active=True,
+                is_verified=True
+            )
+            user.roles.append(roles[user_data['role']])
+            db.session.add(user)
+        
         db.session.commit()
         
         return jsonify({
             "status": "success",
-            "message": "Database initialized successfully",
-            "credentials": "admin@hostelos.com / admin123"
+            "message": "Database initialized successfully!",
+            "roles_created": len(roles_data),
+            "users_created": len(users_data),
+            "credentials": {
+                "admin": "admin@hostelos.com / admin123",
+                "warden": "warden@hostelos.com / warden123",
+                "security": "security@hostelos.com / security123",
+                "mess": "mess@hostelos.com / mess123",
+                "sports": "sports@hostelos.com / sports123"
+            }
         }), 200
         
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        import traceback
+        return jsonify({
+            "status": "error",
+            "message": str(e),
+            "traceback": traceback.format_exc()
+        }), 500
 
 
 @main_bp.route("/")
