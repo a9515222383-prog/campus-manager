@@ -87,6 +87,8 @@ class ProductionConfig(BaseConfig):
         if _db_url.startswith("postgres://"):
             _db_url = _db_url.replace("postgres://", "postgresql://", 1)
         SQLALCHEMY_DATABASE_URI = _db_url
+        # PostgreSQL-specific settings
+        SQLALCHEMY_ENGINE_OPTIONS = {}
     else:
         # Use SQLite for production (stored on persistent disk)
         # Render provides /opt/render/project/src as persistent storage
@@ -94,14 +96,13 @@ class ProductionConfig(BaseConfig):
         _base_dir = os.path.abspath(os.path.dirname(__file__))
         _db_path = os.path.join(_base_dir, "instance", "hostelOS.db")
         SQLALCHEMY_DATABASE_URI = f"sqlite:///{_db_path}"
-    
-    # SQLite specific settings for better concurrency
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        "connect_args": {
-            "timeout": 30,  # Wait up to 30 seconds for lock
-            "check_same_thread": False,  # Allow multiple threads
+        # SQLite specific settings for better concurrency
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            "connect_args": {
+                "timeout": 30,  # Wait up to 30 seconds for lock
+                "check_same_thread": False,  # Allow multiple threads
+            }
         }
-    }
 
     @classmethod
     def init_app(cls, app):
