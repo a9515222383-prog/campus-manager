@@ -223,25 +223,34 @@ def index():
 def dashboard():
     from flask_login import login_required
     from flask import render_template
-    if not current_user.is_authenticated:
+    
+    try:
+        if not current_user.is_authenticated:
+            return redirect(url_for("auth.login"))
+    except:
         return redirect(url_for("auth.login"))
     
     # Get user's primary role
-    role = current_user.get_primary_role()
+    try:
+        role = current_user.get_primary_role()
+    except:
+        role = None
     
-    # Route to role-specific dashboards using EXISTING routes
-    if role == "admin":
-        return redirect(url_for("admin.index"))  # Admin home page
-    elif role == "warden":
-        return redirect(url_for("admin.index"))  # Warden uses admin home
+    # Route to role-specific dashboards - but render default if redirect would fail
+    if role == "admin" and current_user.has_permission("admin.view"):
+        return redirect(url_for("admin.index"))
+    elif role == "warden" and current_user.has_permission("admin.view"):
+        return redirect(url_for("admin.index"))
     elif role == "gate_security":
-        return redirect(url_for("gate_pass.scan"))  # Gate security scanner
+        return redirect(url_for("gate_pass.scan"))
     elif role == "mess_manager":
-        return redirect(url_for("mess.index"))  # Mess home page
+        return redirect(url_for("mess.index"))
     elif role == "sports_incharge":
-        return redirect(url_for("sports.index"))  # Sports home page
+        return redirect(url_for("sports.index"))
     elif role == "student":
         return render_template("dashboard/student.html", role=role)
     else:
-        # Default dashboard for other roles
+        # Default dashboard for any role
+        return render_template("dashboard/index.html", role=role if role else "user")
+
         return render_template("dashboard/index.html", role=role)

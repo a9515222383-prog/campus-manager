@@ -17,7 +17,9 @@ def require_permission(perm: str):
         def decorated_function(*args, **kwargs):
             if not current_user.has_permission(perm):
                 flash("You do not have permission to access this page.", "danger")
-                return redirect(url_for("main.dashboard"))
+                # Return 403 Forbidden instead of redirecting to avoid loops
+                from flask import render_template, abort
+                abort(403)
             return f(*args, **kwargs)
         return decorated_function
     return decorator
