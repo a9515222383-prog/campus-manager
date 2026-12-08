@@ -9,8 +9,12 @@ from app.extensions import limiter
 @auth_bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("20 per minute")
 def login():
-    if current_user.is_authenticated:
-        return redirect(url_for("main.dashboard"))
+    try:
+        if current_user.is_authenticated:
+            return redirect(url_for("main.dashboard"))
+    except:
+        # Database not initialized yet, that's ok
+        pass
 
     form = LoginForm()
     if form.validate_on_submit():

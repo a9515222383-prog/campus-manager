@@ -210,8 +210,12 @@ def init_database():
 
 @main_bp.route("/")
 def index():
-    if current_user.is_authenticated:
-        return redirect(url_for("main.dashboard"))
+    try:
+        if current_user.is_authenticated:
+            return redirect(url_for("main.dashboard"))
+    except:
+        # Database not initialized yet
+        pass
     return redirect(url_for("auth.login"))
 
 
