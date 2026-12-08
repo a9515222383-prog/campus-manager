@@ -28,7 +28,7 @@ def init_database():
     """Initialize database - call this once after deployment"""
     try:
         from app import db
-        from app.models import Role, User
+        from app.models import Role, User, Permission
         from bcrypt import hashpw, gensalt
         from sqlalchemy import text
         import os
@@ -55,14 +55,88 @@ def init_database():
         db.create_all()
         db.session.commit()
         
-        # Create roles
+        # Create permissions first
+        permissions_data = [
+            {'name': 'admin.view', 'description': 'View admin dashboard', 'module': 'admin'},
+            {'name': 'admin.manage_users', 'description': 'Manage users', 'module': 'admin'},
+            {'name': 'admin.manage_hostels', 'description': 'Manage hostels', 'module': 'admin'},
+            {'name': 'student.view', 'description': 'View students', 'module': 'students'},
+            {'name': 'student.manage', 'description': 'Manage students', 'module': 'students'},
+            {'name': 'gate_pass.view', 'description': 'View gate passes', 'module': 'gate_pass'},
+            {'name': 'gate_pass.create', 'description': 'Create gate passes', 'module': 'gate_pass'},
+            {'name': 'gate_pass.approve', 'description': 'Approve gate passes', 'module': 'gate_pass'},
+            {'name': 'gate_pass.scan', 'description': 'Scan gate passes', 'module': 'gate_pass'},
+            {'name': 'mess.view', 'description': 'View mess info', 'module': 'mess'},
+            {'name': 'mess.manage', 'description': 'Manage mess', 'module': 'mess'},
+            {'name': 'sports.view', 'description': 'View sports facilities', 'module': 'sports'},
+            {'name': 'sports.manage', 'description': 'Manage sports facilities', 'module': 'sports'},
+            {'name': 'complaints.view', 'description': 'View complaints', 'module': 'complaints'},
+            {'name': 'complaints.create', 'description': 'Create complaints', 'module': 'complaints'},
+            {'name': 'complaints.manage', 'description': 'Manage complaints', 'module': 'complaints'},
+        ]
+        
+        permissions = {}
+        for pd in permissions_data:
+            perm = Permission(
+                name=pd['name'],
+                description=pd['description'],
+                module=pd['module']
+            )
+            db.session.add(perm)
+            permissions[pd['name']] = perm
+        db.session.commit()
+        
+        # Create roles with permissions
         roles_data = [
-            {'name': 'admin', 'display_name': 'Administrator'},
-            {'name': 'warden', 'display_name': 'Warden'},
-            {'name': 'gate_security', 'display_name': 'Gate Security'},
-            {'name': 'mess_manager', 'display_name': 'Mess Manager'},
-            {'name': 'sports_incharge', 'display_name': 'Sports Incharge'},
-            {'name': 'student', 'display_name': 'Student'},
+            {
+                'name': 'admin',
+                'display_name': 'Administrator',
+                'permissions': [
+                    'admin.view', 'admin.manage_users', 'admin.manage_hostels',
+                    'student.view', 'student.manage',
+                    'gate_pass.view', 'gate_pass.create', 'gate_pass.approve',
+                    'mess.view', 'mess.manage',
+                    'sports.view', 'sports.manage',
+                    'complaints.view', 'complaints.create', 'complaints.manage'
+                ]
+            },
+            {
+                'name': 'warden',
+                'display_name': 'Warden',
+                'permissions': [
+                    'admin.view',
+                    'student.view', 'student.manage',
+                    'gate_pass.view', 'gate_pass.approve',
+                    'mess.view',
+                    'sports.view',
+                    'complaints.view', 'complaints.manage'
+                ]
+            },
+            {
+                'name': 'gate_security',
+                'display_name': 'Gate Security',
+                'permissions': ['gate_pass.view', 'gate_pass.scan']
+            },
+            {
+                'name': 'mess_manager',
+                'display_name': 'Mess Manager',
+                'permissions': ['mess.view', 'mess.manage']
+            },
+            {
+                'name': 'sports_incharge',
+                'display_name': 'Sports Incharge',
+                'permissions': ['sports.view', 'sports.manage']
+            },
+            {
+                'name': 'student',
+                'display_name': 'Student',
+                'permissions': [
+                    'gate_pass.view', 'gate_pass.create',
+                    'mess.view',
+                    'sports.view',
+                    'complaints.view', 'complaints.create'
+                ]
+            },
         ]
         
         roles = {}
@@ -73,6 +147,10 @@ def init_database():
                 description=rd.get('description', ''),
                 is_system_role=True
             )
+            # Assign permissions to role
+            for perm_name in rd['permissions']:
+                if perm_name in permissions:
+                    role.permissions.append(permissions[perm_name])
             db.session.add(role)
             roles[rd['name']] = role
         db.session.commit()
