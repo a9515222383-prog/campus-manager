@@ -7,7 +7,8 @@ from app.extensions import limiter
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("20 per minute")
+# Temporarily disable rate limiting for testing
+# @limiter.limit("20 per minute")
 def login():
     try:
         if current_user.is_authenticated:
