@@ -8,7 +8,7 @@ services:
     env: python
     region: singapore  # Closest to India
     plan: free  # Free tier
-    buildCommand: find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true && pip install --upgrade pip && pip install -r requirements.txt
+    buildCommand: rm -rf __pycache__ .pytest_cache && find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true && pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
     startCommand: python init_database.py && gunicorn -w 2 --bind 0.0.0.0:$PORT --timeout 120 --log-level info wsgi:app
     healthCheckPath: /health
     autoDeploy: true

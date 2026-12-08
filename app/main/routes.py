@@ -234,4 +234,3 @@ def dashboard():
         # If anything fails, show error
         return f"Dashboard Error: {str(e)}", 500
 
-        return render_template("dashboard/index.html", role=role)
