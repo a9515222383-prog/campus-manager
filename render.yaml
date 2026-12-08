@@ -33,6 +33,9 @@ services:
         value: avinash1223ra@gmail.com
       - key: MAIL_SUPPRESS_SEND
         value: True
+      # PostgreSQL Database Connection (Supabase)
+      - key: DATABASE_URL
+        value: postgresql://postgres.aasfzrxbiqjthienbncy:Avinash%401223@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
       # Use SQLite - no external database needed!
       - key: USE_SQLITE
-        value: true
+        value: false

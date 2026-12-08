@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from app import create_app, db
 from app.models import Role, User, Permission
 from bcrypt import hashpw, gensalt
-from sqlalchemy import text
+from sqlalchemy import text, inspect
 
 def init_database():
     """Initialize database with tables and default data"""
@@ -18,13 +18,20 @@ def init_database():
     
     with app.app_context():
         try:
-            # Check if already initialized
-            result = db.session.execute(text("SELECT COUNT(*) FROM users")).scalar()
-            print(f"✅ Database already initialized with {result} users")
-            return True
-        except:
+            # Check if tables exist using inspector
+            inspector = inspect(db.engine)
+            tables = inspector.get_table_names()
+            
+            if 'users' in tables:
+                # Check if already initialized
+                result = db.session.execute(text("SELECT COUNT(*) FROM users")).scalar()
+                print(f"✅ Database already initialized with {result} users")
+                return True
+            else:
+                print("📦 Creating database tables...")
+        except Exception as e:
             # Tables don't exist, create them
-            print("📦 Creating database tables...")
+            print(f"📦 Database not initialized, creating tables... ({e})")
             
         try:
             # Create all tables
